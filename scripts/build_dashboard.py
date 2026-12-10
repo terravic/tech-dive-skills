@@ -16,8 +16,10 @@ Features:
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import sys
+import tempfile
 from typing import Any, Dict, List
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -977,7 +979,8 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       .tab-bar,
       .tools-tabbar-row,
       .modal-backdrop,
-      .chart-hover-tooltip,
+      #chart-hover-tooltip,
+      .chart-tooltip,
       button,
       input[type="file"] {
         display: none !important;
@@ -1548,11 +1551,11 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
                 <select id="u3-cylinder" class="mono-select" data-default-cylinder="2xLP85" onchange="runUtilityBlender()"></select>
               </div>
               <div class="field-group">
-                <label for="u3-start-psi">Residual Pressure (PSI)</label>
+                <label for="u3-start-psi">Residual Pressure (<span class="unit-pressure-lbl">psi</span>)</label>
                 <input type="number" id="u3-start-psi" value="500" min="0" max="3500" step="50" oninput="runUtilityBlender()" onchange="runUtilityBlender()" />
               </div>
               <div class="field-group">
-                <label for="u3-target-psi">Target Fill Pressure (PSI)</label>
+                <label for="u3-target-psi">Target Fill Pressure (<span class="unit-pressure-lbl">psi</span>)</label>
                 <input type="number" id="u3-target-psi" value="2640" min="500" max="4500" step="50" oninput="runUtilityBlender()" onchange="runUtilityBlender()" />
               </div>
             </div>
@@ -1830,6 +1833,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       scheduleView: "primary",
       depthUnits: "feet",
       volumeUnits: "cuft",
+      waterType: "salt",
       bestMixAllowHe: true,
       gases: [
         { name: "Tx 18/45", f_o2: 0.18, f_he: 0.45, role: "bottom", max_po2: 1.40, switch_depth: 180, cylinder_preset: "2xLP85", start_pressure_psi: 2640, enabled: true },
@@ -1839,11 +1843,36 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       lastPlanResult: null
     };
 
+    function safeStorageGet(key, fallback = null) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null && val !== undefined ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        localStorage.setItem(key, val);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function asStrictFiniteNumber(v) {
+      if (typeof v === "boolean" || v === null || v === undefined) return NaN;
+      if (typeof v === "string" && v.trim() === "") return NaN;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
     // -----------------------------------------------------------------------
     // Theme Management (Light, Dark, System)
     // -----------------------------------------------------------------------
     const mediaDark = window.matchMedia("(prefers-color-scheme: dark)");
-    let currentThemeMode = localStorage.getItem("theme-preference") || "light";
+    let currentThemeMode = safeStorageGet("theme-preference", "light") || "light";
 
     function applyEffectiveTheme(mode) {
       let effective = mode;
@@ -1863,7 +1892,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
 
     function setThemeMode(mode) {
       currentThemeMode = mode;
-      localStorage.setItem("theme-preference", mode);
+      safeStorageSet("theme-preference", mode);
       applyEffectiveTheme(mode);
     }
 
@@ -1880,12 +1909,15 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       return [comp1Variant === "1" ? ZHL16C_1A : ZHL16C_1B, ...ZHL16C_REST];
     }
 
-    function getHydroGradientBar(depthUnits) {
-      return depthUnits === "feet" ? (P0_BAR / 33.0) : 0.10000;
+    function getHydroGradientBar(depthUnits, waterType = "salt") {
+      if (depthUnits === "feet") {
+        return waterType === "fresh" ? (0.0980665 * 0.3048) : (P0_BAR / 33.0);
+      }
+      return waterType === "fresh" ? 0.0980665 : 0.10000;
     }
 
     function getSurfacePressureBar(elevFt) {
-      const hm = Math.max(0, elevFt) * 0.3048;
+      const hm = Math.min(15000, Math.max(0, elevFt)) * 0.3048;
       return P0_BAR * Math.pow(1.0 - 2.25577e-5 * hm, 5.25588);
     }
 
@@ -1955,9 +1987,46 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
 
     function calcCnsSegment(po2Start, po2End, dt) {
       if (dt <= 0 || Math.max(po2Start, po2End) <= 0.50) return 0;
-      const po2Mid = 0.5 * (po2Start + po2End);
-      const tLim = noaaTLim(po2Mid);
-      return tLim ? (dt / tLim) * 100.0 : 0;
+      if (Math.abs(po2End - po2Start) < 1e-7) {
+        const tLim = noaaTLim(po2Start);
+        return tLim ? (dt / tLim) * 100.0 : 0;
+      }
+      const boundaries = [0.50, 0.60, 0.70, 0.80, 0.90, 1.10, 1.50, 1.60];
+      const pMin = Math.min(po2Start, po2End);
+      const pMax = Math.max(po2Start, po2End);
+      const totalDp = pMax - pMin;
+      const cuts = [pMin];
+      for (const bPt of boundaries) {
+        if (pMin + 1e-9 < bPt && bPt < pMax - 1e-9) cuts.push(bPt);
+      }
+      cuts.push(pMax);
+      let cnsTotal = 0.0;
+      for (let i = 0; i < cuts.length - 1; i++) {
+        const pa = cuts[i];
+        const pb = cuts[i + 1];
+        const subDt = dt * ((pb - pa) / totalDp);
+        const pMid = 0.5 * (pa + pb);
+        if (pMid <= 0.50) continue;
+        let segM = null;
+        let segB = null;
+        for (const [low, high, m, b] of NOAA_SEGMENTS) {
+          if (pMid >= low - 1e-9 && pMid <= high + 1e-9) {
+            segM = m;
+            segB = b;
+            break;
+          }
+        }
+        if (segM !== null && segB !== null) {
+          const rO2 = (pb - pa) / subDt;
+          const tA = Math.max(1.0, segM * pa + segB);
+          const tB = Math.max(1.0, segM * pb + segB);
+          cnsTotal += (1.0 / (segM * rO2)) * Math.log(tB / tA) * 100.0;
+        } else {
+          const tMid = noaaTLim(pMid);
+          if (tMid) cnsTotal += (subDt / tMid) * 100.0;
+        }
+      }
+      return Math.max(0.0, cnsTotal);
     }
 
     function calcOtuSegment(po2Start, po2End, dt) {
@@ -1978,10 +2047,10 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       return ((3.0 * activeDt) / (11.0 * (pHigh - pLow))) * (tHigh - tLow);
     }
 
-    function calcGasProps(depth, fO2, fHe, o2Narcotic, elevFt, depthUnits, diveMode, spAta, maxPo2 = 1.40, maxEnd = 100.0) {
+    function calcGasProps(depth, fO2, fHe, o2Narcotic, elevFt, depthUnits, diveMode, spAta, maxPo2 = 1.40, maxEnd = 100.0, waterType = "salt") {
       const fN2 = Math.max(0, 1.0 - fO2 - fHe);
       const pSurf = getSurfacePressureBar(elevFt);
-      const k = getHydroGradientBar(depthUnits);
+      const k = getHydroGradientBar(depthUnits, waterType);
       const dSurf = pSurf / k;
       const pAmb = pSurf + Math.max(0, depth) * k;
       const alv = alveolarInertPressures(pAmb, fO2, fHe, diveMode, spAta * P0_BAR);
@@ -2024,9 +2093,14 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const pAmb = pSurf + depth * kBar;
       const cands = gases.filter(g => {
         if (!g.enabled) return false;
-        const sw = g.switch_depth !== undefined && g.switch_depth !== null
-          ? Number(g.switch_depth)
-          : Math.floor((((g.max_po2 || 1.6) * P0_BAR / g.f_o2 - pSurf) / kBar + 1e-6) / stopSize) * stopSize;
+        const swNum = asStrictFiniteNumber(g.switch_depth);
+        const pMaxBar = (g.max_po2 || 1.6) * P0_BAR / g.f_o2;
+        const modRaw = Math.max(0, (pMaxBar - pSurf) / kBar);
+        const sw = Number.isFinite(swNum) && swNum > 0
+          ? swNum
+          : (g.role === "deco"
+              ? Math.max(stopSize, Math.floor((modRaw + 1e-6) / stopSize) * stopSize)
+              : Math.round(modRaw * 10) / 10);
         const po2Ata = (pAmb * g.f_o2) / P0_BAR;
         return depth <= sw + 1e-6 && po2Ata >= 0.16 && po2Ata <= (g.max_po2 || 1.6) + 0.05;
       });
@@ -2037,8 +2111,9 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
 
     function executeSingleSchedule(cfg, scheduleMode) {
       const table = getZhlTable(cfg.comp1);
+      const waterType = cfg.waterType === "fresh" ? "fresh" : "salt";
       const pSurf = getSurfacePressureBar(cfg.elevationFt);
-      const kBar = getHydroGradientBar(cfg.depthUnits);
+      const kBar = getHydroGradientBar(cfg.depthUnits, waterType);
       const gfLow = cfg.gfLow / 100.0;
       const gfHigh = cfg.gfHigh / 100.0;
 
@@ -2047,9 +2122,26 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       let tissuesHe = Array(16).fill(0.0);
 
       const enabledGases = cfg.gases.filter(g => g.enabled);
-      const bottomGas = enabledGases.find(g => g.role === "bottom") || enabledGases[0] || {
+      const defaultOcGas = {
         name: "EAN32", f_o2: 0.32, f_he: 0.0, role: "bottom", max_po2: 1.4, cylinder_preset: "AL80", start_pressure_psi: 3000, enabled: true
       };
+      const defaultDiluent = {
+        name: "Diluent Tx 13/54", f_o2: 0.13, f_he: 0.54, role: "diluent", max_po2: 1.4, cylinder_preset: "3L_200", start_pressure_psi: 2900, enabled: true
+      };
+      let bottomGas, decoGases, relevantGases;
+      if (scheduleMode === "CCR" || scheduleMode === "BAILOUT") {
+        const diluent = enabledGases.find(g => g.role === "diluent") || enabledGases[0] || defaultDiluent;
+        const bailoutOnly = enabledGases.filter(g => g !== diluent);
+        decoGases = scheduleMode === "BAILOUT"
+          ? (bailoutOnly.length ? bailoutOnly : enabledGases)
+          : [diluent];
+        bottomGas = diluent;
+        relevantGases = scheduleMode === "CCR" ? [diluent] : decoGases;
+      } else {
+        bottomGas = enabledGases.find(g => g.role === "bottom") || enabledGases[0] || defaultOcGas;
+        decoGases = enabledGases.length ? enabledGases : [bottomGas];
+        relevantGases = decoGases;
+      }
       const bottomMode = (scheduleMode === "CCR" || scheduleMode === "BAILOUT") ? "CCR" : "OC";
       const spBottomBar = cfg.spUnits === "ATA" ? cfg.spBottom * P0_BAR : cfg.spBottom;
       const spDecoBar = cfg.spUnits === "ATA" ? cfg.spDeco * P0_BAR : cfg.spDeco;
@@ -2092,10 +2184,9 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       }
 
       function recordPoint(dVal, tVal, gfRef, gas, modeStr, spBar) {
-        const pAmb = pSurf + dVal * kBar;
         const { maxP, leadLbl } = controllingCeiling(tissuesN2, tissuesHe, gfRef);
         const ceilD = Math.max(0, (maxP - pSurf) / kBar);
-        const props = calcGasProps(dVal, gas.f_o2, gas.f_he, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, modeStr, spBar / P0_BAR);
+        const props = calcGasProps(dVal, gas.f_o2, gas.f_he, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, modeStr, spBar / P0_BAR, 1.40, 100.0, waterType);
         profilePoints.push({
           time_min: tVal,
           depth: dVal,
@@ -2124,8 +2215,8 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         tissuesN2 = evolved.nextN2;
         tissuesHe = evolved.nextHe;
 
-        const propsStart = calcGasProps(dStart, gas.f_o2, gas.f_he, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, modeStr, spBar / P0_BAR);
-        const propsEnd = calcGasProps(dEnd, gas.f_o2, gas.f_he, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, modeStr, spBar / P0_BAR);
+        const propsStart = calcGasProps(dStart, gas.f_o2, gas.f_he, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, modeStr, spBar / P0_BAR, 1.40, 100.0, waterType);
+        const propsEnd = calcGasProps(dEnd, gas.f_o2, gas.f_he, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, modeStr, spBar / P0_BAR, 1.40, 100.0, waterType);
 
         cnsTotal += calcCnsSegment(propsStart.po2Ata, propsEnd.po2Ata, dt);
         otuTotal += calcOtuSegment(propsStart.po2Ata, propsEnd.po2Ata, dt);
@@ -2193,17 +2284,18 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       // 2. Ascent & Decompression
       const ascentMode = scheduleMode === "CCR" ? "CCR" : "OC";
       const lastStop = ascentMode === "CCR" ? cfg.lastCcrStop : cfg.lastOcStop;
+      const effectiveLastStop = Math.min(lastStop, currentDepth);
       let activeAscGas = ascentMode === "CCR"
         ? bottomGas
-        : selectBestDecoGas(currentDepth, enabledGases, bottomGas, pSurf, kBar, cfg.stopSize);
+        : selectBestDecoGas(currentDepth, decoGases, bottomGas, pSurf, kBar, cfg.stopSize);
 
       const maxStop = Math.floor(currentDepth / cfg.stopSize) * cfg.stopSize;
       const candStops = [];
-      for (let d = maxStop; d >= lastStop - 1e-6; d -= cfg.stopSize) {
+      for (let d = maxStop; d >= effectiveLastStop - 1e-6; d -= cfg.stopSize) {
         if (d > 0) candStops.push(Number(d.toFixed(4)));
       }
-      if (!candStops.length || Math.abs(candStops[candStops.length - 1] - lastStop) > 1e-4) {
-        if (lastStop < currentDepth) candStops.push(lastStop);
+      if (!candStops.length || Math.abs(candStops[candStops.length - 1] - effectiveLastStop) > 1e-4) {
+        if (effectiveLastStop > 0) candStops.push(Number(effectiveLastStop.toFixed(4)));
       }
       candStops.sort((a, b) => b - a);
 
@@ -2218,7 +2310,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
 
       let firstStopDepth = 0.0;
       if (!canAscendTo(currentDepth, 0.0, tissuesN2, tissuesHe, activeAscGas, gfHigh, cfg.ascentRate)) {
-        firstStopDepth = lastStop;
+        firstStopDepth = effectiveLastStop;
         for (let i = 0; i < candStops.length; i++) {
           const candD = candStops[i];
           const nextSh = (i + 1 < candStops.length) ? candStops[i + 1] : 0.0;
@@ -2248,7 +2340,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
           const gfCurr = gfLow + (gfHigh - gfLow) * ((firstStopDepth - stopD) / firstStopDepth);
 
           if (ascentMode === "OC") {
-            const bestG = selectBestDecoGas(stopD, enabledGases, activeAscGas, pSurf, kBar, cfg.stopSize);
+            const bestG = selectBestDecoGas(stopD, decoGases, activeAscGas, pSurf, kBar, cfg.stopSize);
             if (bestG.name !== activeAscGas.name) activeAscGas = bestG;
           }
 
@@ -2261,7 +2353,10 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
             const ev = evolve(simN2, simHe, pStop, pStop, quantumMin, activeAscGas, ascentMode, spDecoBar);
             simN2 = ev.nextN2;
             simHe = ev.nextHe;
-            if (waitMin > 2400) break;
+            if (waitMin > 2400) {
+              warnings.push(`DECO_TIMEOUT_WARNING: Stop at ${stopD.toFixed(1)} ${cfg.depthUnits} exceeded 2400 min cap; ceiling may not be cleared.`);
+              break;
+            }
           }
 
           if (waitMin > 0 || i === 0) {
@@ -2301,7 +2396,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       });
 
       // 4. Cylinder Logistics
-      const cylinderLogistics = enabledGases.map(g => {
+      const cylinderLogistics = relevantGases.map(g => {
         const usedVol = gasConsumption[g.name] || 0.0;
         const spec = getCylinderSpec(g.cylinder_preset, "AL80");
         const totalAvail = cfg.volumeUnits === "cuft"
@@ -2369,30 +2464,36 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
     // UI State Readers & Updaters
     // -----------------------------------------------------------------------
     function readCurrentConfig() {
+      const isMeters = appState.depthUnits === "meters";
+      const maxD = isMeters ? 305 : 1000;
+      const rawGfLow = Math.min(100, Math.max(1, readNumericInput("input-gf-low", 30)));
+      const gfHigh = Math.min(100, Math.max(1, readNumericInput("input-gf-high", 85)));
+      const gfLow = Math.min(rawGfLow, gfHigh);
       return {
         diveMode: appState.diveMode,
         depthUnits: appState.depthUnits,
         volumeUnits: appState.volumeUnits,
-        depth: Math.max(5, Number(document.getElementById("input-depth").value) || 150),
-        bottomTime: Math.max(1, Number(document.getElementById("input-time").value) || 25),
-        gfLow: Math.min(100, Math.max(1, Number(document.getElementById("input-gf-low").value) || 30)),
-        gfHigh: Math.min(100, Math.max(5, Number(document.getElementById("input-gf-high").value) || 85)),
+        waterType: appState.waterType === "fresh" ? "fresh" : "salt",
+        depth: Math.min(maxD, Math.max(1, readNumericInput("input-depth", isMeters ? 45 : 150))),
+        bottomTime: Math.max(1, readNumericInput("input-time", 25)),
+        gfLow,
+        gfHigh,
         comp1: document.getElementById("input-comp1").value,
         o2Narcotic: document.getElementById("input-o2-narc").value === "true",
-        spBottom: Number(document.getElementById("input-sp-bottom").value) || 1.20,
-        spDeco: Number(document.getElementById("input-sp-deco").value) || 1.30,
+        spBottom: Math.min(1.60, Math.max(0.40, readNumericInput("input-sp-bottom", 1.20))),
+        spDeco: Math.min(1.60, Math.max(0.40, readNumericInput("input-sp-deco", 1.30))),
         spUnits: document.getElementById("input-sp-units").value,
-        stopSize: Math.max(1, Number(document.getElementById("input-stop-size").value) || 10),
-        lastOcStop: Math.max(1, Number(document.getElementById("input-last-oc-stop").value) || 10),
-        lastCcrStop: Math.max(1, Number(document.getElementById("input-last-ccr-stop").value) || 10),
-        minStopSec: Math.min(60, Math.max(1, Number(document.getElementById("input-min-stop-sec").value) || 60)),
-        bottomRmv: Math.max(0.1, Number(document.getElementById("input-rmv-bottom").value) || 0.75),
-        decoRmv: Math.max(0.1, Number(document.getElementById("input-rmv-deco").value) || 0.60),
-        descentRate: Math.max(1, Number(document.getElementById("input-rate-desc").value) || 60),
-        ascentRate: Math.max(1, Number(document.getElementById("input-rate-asc").value) || 30),
-        decoAscentRate: Math.max(1, Number(document.getElementById("input-rate-deco").value) || 30),
-        surfaceAscentRate: Math.max(1, Number(document.getElementById("input-rate-surf").value) || 10),
-        elevationFt: Math.max(0, Number(document.getElementById("input-elevation").value) || 0),
+        stopSize: Math.max(1, readNumericInput("input-stop-size", isMeters ? 3 : 10)),
+        lastOcStop: Math.max(1, readNumericInput("input-last-oc-stop", isMeters ? 3 : 10)),
+        lastCcrStop: Math.max(1, readNumericInput("input-last-ccr-stop", isMeters ? 3 : 10)),
+        minStopSec: Math.min(60, Math.max(1, Math.round(readNumericInput("input-min-stop-sec", 60)))),
+        bottomRmv: Math.max(0.1, readNumericInput("input-rmv-bottom", isMeters ? 20.0 : 0.75)),
+        decoRmv: Math.max(0.1, readNumericInput("input-rmv-deco", isMeters ? 16.0 : 0.60)),
+        descentRate: Math.max(1, readNumericInput("input-rate-desc", isMeters ? 18 : 60)),
+        ascentRate: Math.max(1, readNumericInput("input-rate-asc", isMeters ? 9 : 30)),
+        decoAscentRate: Math.max(1, readNumericInput("input-rate-deco", isMeters ? 9 : 30)),
+        surfaceAscentRate: Math.max(1, readNumericInput("input-rate-surf", isMeters ? 3 : 10)),
+        elevationFt: Math.min(15000, Math.max(0, readNumericInput("input-elevation", 0))),
         gases: appState.gases
       };
     }
@@ -2418,7 +2519,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
           <td><input type="text" aria-label="Gas mix ${rowNum} name" value="${safeName}" style="width:92px;padding:4px 6px;font-size:0.78rem;" onchange="updateGasField(${idx}, 'name', this.value)" /></td>
           <td><input type="number" aria-label="Gas mix ${rowNum} oxygen percent" value="${Math.round(g.f_o2 * 100)}" min="5" max="100" style="width:54px;padding:4px;" onchange="updateGasFraction(${idx}, 'f_o2', this.value)" /></td>
           <td><input type="number" aria-label="Gas mix ${rowNum} helium percent" value="${Math.round(g.f_he * 100)}" min="0" max="95" style="width:54px;padding:4px;" onchange="updateGasFraction(${idx}, 'f_he', this.value)" /></td>
-          <td><input type="number" aria-label="Gas mix ${rowNum} switch depth" value="${Number(g.switch_depth) || 0}" min="0" max="400" style="width:58px;padding:4px;" onchange="updateGasField(${idx}, 'switch_depth', Number(this.value))" /></td>
+          <td><input type="number" aria-label="Gas mix ${rowNum} switch depth" value="${g.switch_depth !== null && g.switch_depth !== undefined && g.switch_depth !== "" ? Number(g.switch_depth) : ""}" placeholder="Auto" min="0" max="400" style="width:58px;padding:4px;" onchange="updateGasField(${idx}, 'switch_depth', this.value.trim() === '' ? null : Number(this.value))" /></td>
           <td>
             <select aria-label="Gas mix ${rowNum} cylinder preset" style="width:88px;padding:4px;font-size:0.75rem;" onchange="updateGasField(${idx}, 'cylinder_preset', this.value)">
               ${buildGasTableCylinderOptionsHtml(g.cylinder_preset)}
@@ -2498,25 +2599,67 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       recomputeDashboard();
     }
 
-    function setDepthUnits(units) {
-      if (appState.depthUnits === units) return;
-      const toMeters = (units === "meters");
-      const factor = toMeters ? 0.3048 : (1.0 / 0.3048);
-      appState.depthUnits = units;
-      appState.volumeUnits = toMeters ? "liters" : "cuft";
-
+    function applyUnitLabelsAndConvertTools(prevDepthUnits, nextDepthUnits) {
+      const toMeters = (nextDepthUnits === "meters");
       const btnFeet = document.getElementById("unit-btn-feet");
       const btnMeters = document.getElementById("unit-btn-meters");
-      btnFeet.classList.toggle("active", units === "feet");
-      btnFeet.setAttribute("aria-pressed", units === "feet" ? "true" : "false");
-      btnMeters.classList.toggle("active", units === "meters");
-      btnMeters.setAttribute("aria-pressed", units === "meters" ? "true" : "false");
+      if (btnFeet) {
+        btnFeet.classList.toggle("active", !toMeters);
+        btnFeet.setAttribute("aria-pressed", !toMeters ? "true" : "false");
+      }
+      if (btnMeters) {
+        btnMeters.classList.toggle("active", toMeters);
+        btnMeters.setAttribute("aria-pressed", toMeters ? "true" : "false");
+      }
       document.querySelectorAll(".unit-depth-lbl").forEach(el => { el.textContent = toMeters ? "m" : "ft"; });
       document.querySelectorAll(".unit-rmv-lbl").forEach(el => { el.textContent = toMeters ? "L/min" : "cuft/min"; });
       document.querySelectorAll(".unit-rate-lbl").forEach(el => { el.textContent = toMeters ? "m/min" : "fpm"; });
       document.querySelectorAll(".unit-pressure-lbl").forEach(el => { el.textContent = toMeters ? "bar" : "psi"; });
 
-      document.getElementById("input-depth").value = Math.round(Number(document.getElementById("input-depth").value) * factor);
+      if (prevDepthUnits === nextDepthUnits) return;
+      const factor = toMeters ? 0.3048 : (1.0 / 0.3048);
+      const pFactor = toMeters ? (P0_BAR / P0_PSI) : (P0_PSI / P0_BAR);
+
+      const scaleDepthInput = (id, fallbackImp, minVal = 1) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const cur = readNumericInput(id, toMeters ? fallbackImp : Math.round(fallbackImp * 0.3048));
+        el.value = Math.max(minVal, Math.round(cur * factor));
+      };
+      const scalePressureInput = (id, fallbackImp, minVal = 0) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const cur = readNumericInput(id, toMeters ? fallbackImp : Math.round(fallbackImp * (P0_BAR / P0_PSI)));
+        el.value = Math.max(minVal, Math.round(cur * pFactor));
+      };
+
+      scaleDepthInput("u1-depth", 130, 1);
+      scaleDepthInput("u1-max-end", 100, 10);
+      scaleDepthInput("u2-depth", 200, 1);
+      scaleDepthInput("u2-end", 100, 10);
+      scalePressureInput("u3-start-psi", 500, 0);
+      scalePressureInput("u3-target-psi", 2640, 10);
+      scaleDepthInput("u4-depth", 180, 1);
+      scaleDepthInput("u4-switch-depth", 70, 0);
+      scalePressureInput("u4-fill-pressure", 2640, 10);
+
+      const u4RmvEl = document.getElementById("u4-stressed-rmv");
+      const u4AscEl = document.getElementById("u4-ascent-rate");
+      if (u4RmvEl) u4RmvEl.value = toMeters ? 28.0 : 1.00;
+      if (u4AscEl) u4AscEl.value = toMeters ? 9 : 30;
+    }
+
+    function setDepthUnits(units) {
+      if (appState.depthUnits === units) return;
+      const prevUnits = appState.depthUnits;
+      const toMeters = (units === "meters");
+      const factor = toMeters ? 0.3048 : (1.0 / 0.3048);
+      appState.depthUnits = units;
+      appState.volumeUnits = toMeters ? "liters" : "cuft";
+
+      applyUnitLabelsAndConvertTools(prevUnits, units);
+
+      document.getElementById("input-depth").value = Math.max(1, Math.round(readNumericInput("input-depth", toMeters ? 150 : 45) * factor));
       document.getElementById("input-stop-size").value = toMeters ? 3 : 10;
       document.getElementById("input-last-oc-stop").value = toMeters ? 3 : 10;
       document.getElementById("input-last-ccr-stop").value = toMeters ? 3 : 10;
@@ -2526,22 +2669,6 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       document.getElementById("input-rate-surf").value = toMeters ? 3 : 10;
       document.getElementById("input-rmv-bottom").value = toMeters ? 20.0 : 0.75;
       document.getElementById("input-rmv-deco").value = toMeters ? 16.0 : 0.60;
-
-      const u4DepthEl = document.getElementById("u4-depth");
-      const u4SwEl = document.getElementById("u4-switch-depth");
-      const u4FillEl = document.getElementById("u4-fill-pressure");
-      const u4RmvEl = document.getElementById("u4-stressed-rmv");
-      const u4AscEl = document.getElementById("u4-ascent-rate");
-      if (u4DepthEl) u4DepthEl.value = Math.round(readNumericInput("u4-depth", 180) * factor);
-      if (u4SwEl) u4SwEl.value = Math.round(readNumericInput("u4-switch-depth", 70) * factor);
-      if (u4FillEl) {
-        const curFill = readNumericInput("u4-fill-pressure", toMeters ? 2640 : 182);
-        u4FillEl.value = toMeters
-          ? Math.round(curFill * (P0_BAR / P0_PSI))
-          : Math.round(curFill * (P0_PSI / P0_BAR));
-      }
-      if (u4RmvEl) u4RmvEl.value = toMeters ? 28.0 : 1.00;
-      if (u4AscEl) u4AscEl.value = toMeters ? 9 : 30;
 
       appState.gases.forEach(g => {
         if (g.switch_depth) g.switch_depth = Math.round(g.switch_depth * factor);
@@ -2561,7 +2688,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
     function autoSelectBestGasAndPlan() {
       const cfg = readCurrentConfig();
       const pSurf = getSurfacePressureBar(cfg.elevationFt);
-      const kBar = getHydroGradientBar(cfg.depthUnits);
+      const kBar = getHydroGradientBar(cfg.depthUnits, cfg.waterType);
       const dSurf = pSurf / kBar;
       const pAmbAta = (pSurf + cfg.depth * kBar) / P0_BAR;
       const maxEnd = cfg.depthUnits === "feet" ? 100.0 : 30.0;
@@ -2972,19 +3099,20 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const fO2 = o2Pct / 100.0;
       const fHe = hePct / 100.0;
 
-      const props = calcGasProps(depth, fO2, fHe, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, "OC", 1.2, maxPo2, maxEnd);
+      const props = calcGasProps(depth, fO2, fHe, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, "OC", 1.2, maxPo2, maxEnd, cfg.waterType);
       const spec = getCylinderSpec(cylKey, "AL80");
-      const usableCuft = (cfg.volumeUnits === "cuft" ? spec.rated_cuft : spec.water_liters * spec.rated_bar) * (2.0 / 3.0);
+      const usableVol = (cfg.volumeUnits === "cuft" ? spec.rated_cuft : (spec.water_liters * spec.rated_bar / P0_BAR)) * (2.0 / 3.0);
 
       // Compute max depth where usable volume supports >= 10 min bottom time + ascent
       const pSurf = getSurfacePressureBar(cfg.elevationFt);
-      const kBar = getHydroGradientBar(cfg.depthUnits);
+      const kBar = getHydroGradientBar(cfg.depthUnits, cfg.waterType);
       let tankMaxD = 0;
       const stepD = cfg.depthUnits === "feet" ? 10 : 3;
-      for (let d = stepD * 2; d <= Math.min(350, props.modWork + stepD); d += stepD) {
+      const maxSearchD = cfg.depthUnits === "feet" ? 350 : 105;
+      for (let d = stepD * 2; d <= Math.min(maxSearchD, props.modWork + stepD); d += stepD) {
         const pAmb = pSurf + d * kBar;
         const gas10Min = cfg.bottomRmv * (pAmb / P0_BAR) * 10.0 + cfg.decoRmv * ((pAmb + pSurf) * 0.5 / P0_BAR) * (d / cfg.ascentRate);
-        if (gas10Min <= usableCuft) tankMaxD = d;
+        if (gas10Min <= usableVol) tankMaxD = d;
       }
 
       const maxSafeD = Math.min(props.modWork, props.mnd, props.mdd52, tankMaxD || props.modWork);
@@ -3056,7 +3184,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const maxEnd = Math.max(10, readNumericInput("u2-end", 100));
 
       const pSurf = getSurfacePressureBar(cfg.elevationFt);
-      const kBar = getHydroGradientBar(cfg.depthUnits);
+      const kBar = getHydroGradientBar(cfg.depthUnits, cfg.waterType);
       const dSurf = pSurf / kBar;
       const pAmbAta = (pSurf + depth * kBar) / P0_BAR;
 
@@ -3071,7 +3199,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         fHeBest = Math.min(Number((1.0 - fO2Best).toFixed(2)), Math.ceil(Math.max(fHeNarc, fHeDens) * 100.0 - 1e-9) / 100.0);
       }
       const fN2Best = Math.max(0, 1.0 - fO2Best - fHeBest);
-      const props = calcGasProps(depth, fO2Best, fHeBest, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, "OC", 1.2, maxPo2, maxEnd);
+      const props = calcGasProps(depth, fO2Best, fHeBest, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, "OC", 1.2, maxPo2, maxEnd, cfg.waterType);
 
       const alerts = [];
       if (!allowHe) {
@@ -3136,9 +3264,12 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
     }
 
     function runUtilityBlender() {
+      const cfg = readCurrentConfig();
+      const isMetric = cfg.depthUnits === "meters";
+      const pUnit = isMetric ? "bar" : "psi";
       const cylKey = document.getElementById("u3-cylinder").value;
       const pStart = readNumericInput("u3-start-psi", 0);
-      const pTarget = readNumericInput("u3-target-psi", 2640);
+      const pTarget = readNumericInput("u3-target-psi", isMetric ? 200 : 2640);
       const o2StartPct = readNumericInput("u3-start-fo2", 21);
       const heStartPct = readNumericInput("u3-start-fhe", 0);
       const o2TargetPct = readNumericInput("u3-target-fo2", 21);
@@ -3146,7 +3277,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const resultsBox = document.getElementById("u3-results-box");
 
       if (pStart < 0 || pTarget <= 0) {
-        resultsBox.innerHTML = `<div class="alert-item" role="alert">[INVALID PRESSURE] Residual pressure must be &gt;= 0 psi and target fill pressure must be &gt; 0 psi.</div>`;
+        resultsBox.innerHTML = `<div class="alert-item" role="alert">[INVALID PRESSURE] Residual pressure must be &gt;= 0 ${pUnit} and target fill pressure must be &gt; 0 ${pUnit}.</div>`;
         return;
       }
 
@@ -3173,13 +3304,13 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const pMaxO2 = denomO2 > 1e-6 ? Math.max(0, pTarget * (numerO2 / denomO2)) : Infinity;
 
       const pInit = Math.max(0, Math.min(pStart, pTarget, pMaxHe, pMaxN2, pMaxO2));
-      const bleedPsi = Math.max(0, pStart - pInit);
+      const bleedVal = Math.max(0, pStart - pInit);
       const rawAddHe = pTarget * fHeTarget - pInit * fHeStart;
       const rawAddAir = (pTarget * fN2Target - pInit * fN2Start) / AIR_F_N2;
       const rawAddO2 = pTarget - (pInit + rawAddHe) - rawAddAir;
 
       if (rawAddHe < -0.5 || rawAddO2 < -0.5 || rawAddAir < -0.5) {
-        resultsBox.innerHTML = `<div class="alert-item" role="alert">[BLEND IMPOSSIBLE] Target mix ${escapeHtml(formatGasName(fO2Target, fHeTarget))} cannot be blended using Air (21% O2) top-up (computed O2 delta = ${rawAddO2.toFixed(1)} psi; requires pure N2/Argon or lower-O2 top-up bank).</div>`;
+        resultsBox.innerHTML = `<div class="alert-item" role="alert">[BLEND IMPOSSIBLE] Target mix ${escapeHtml(formatGasName(fO2Target, fHeTarget))} cannot be blended using Air (21% O2) top-up (computed O2 delta = ${rawAddO2.toFixed(1)} ${pUnit}; requires pure N2/Argon or lower-O2 top-up bank).</div>`;
         return;
       }
 
@@ -3188,10 +3319,12 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const addAir = Math.max(0, pTarget - pInit - addHe - addO2);
 
       const spec = getCylinderSpec(cylKey, "2xLP85");
-      const idealCuft = spec.rated_cuft * (pTarget / spec.rated_psi);
+      const capText = isMetric
+        ? `<strong>${(spec.water_liters * (pTarget / P0_BAR)).toFixed(0)} L</strong> (${spec.water_liters}L)`
+        : `<strong>${(spec.rated_cuft * (pTarget / spec.rated_psi)).toFixed(1)} cuft</strong> (${spec.water_liters}L)`;
       const residualLabel = pStart > 0
-        ? `${formatGasName(fO2Start, fHeStart)} @ ${pStart.toFixed(0)} psi`
-        : "Empty (0 psi)";
+        ? `${formatGasName(fO2Start, fHeStart)} @ ${pStart.toFixed(0)} ${pUnit}`
+        : `Empty (0 ${pUnit})`;
 
       resultsBox.innerHTML = `
         <div class="table-wrap">
@@ -3201,7 +3334,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
                 <th scope="col">Residual Mix</th>
                 <th scope="col">Target Mix</th>
                 <th scope="col">Bleed Down</th>
-                <th scope="col">Step 1: Start PSI</th>
+                <th scope="col">Step 1: Start ${pUnit.toUpperCase()}</th>
                 <th scope="col">Step 2: Add Helium</th>
                 <th scope="col">Step 3: Add Oxygen</th>
                 <th scope="col">Step 4: Top-Up Air</th>
@@ -3212,12 +3345,12 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
               <tr>
                 <td>${escapeHtml(residualLabel)}</td>
                 <td><strong>${escapeHtml(formatGasName(fO2Target, fHeTarget))}</strong></td>
-                <td>${bleedPsi.toFixed(0)} psi</td>
-                <td>${pInit.toFixed(0)} psi</td>
-                <td>+${addHe.toFixed(0)} psi (to ${(pInit + addHe).toFixed(0)} psi)</td>
-                <td>+${addO2.toFixed(0)} psi (to ${(pInit + addHe + addO2).toFixed(0)} psi)</td>
-                <td>+${addAir.toFixed(0)} psi (to ${pTarget.toFixed(0)} psi)</td>
-                <td><strong>${idealCuft.toFixed(1)} cuft</strong> (${spec.water_liters}L)</td>
+                <td>${bleedVal.toFixed(0)} ${pUnit}</td>
+                <td>${pInit.toFixed(0)} ${pUnit}</td>
+                <td>+${addHe.toFixed(0)} ${pUnit} (to ${(pInit + addHe).toFixed(0)} ${pUnit})</td>
+                <td>+${addO2.toFixed(0)} ${pUnit} (to ${(pInit + addHe + addO2).toFixed(0)} ${pUnit})</td>
+                <td>+${addAir.toFixed(0)} ${pUnit} (to ${pTarget.toFixed(0)} ${pUnit})</td>
+                <td>${capText}</td>
               </tr>
             </tbody>
           </table>
@@ -3290,7 +3423,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const ascentRate = Math.max(1, readNumericInput("u4-ascent-rate", cfg.ascentRate));
 
       const pSurf = getSurfacePressureBar(cfg.elevationFt);
-      const kBar = getHydroGradientBar(cfg.depthUnits);
+      const kBar = getHydroGradientBar(cfg.depthUnits, cfg.waterType);
       const pBottom = pSurf + depth * kBar;
       const targetSw = Math.min(depth, Math.max(0, swDepth));
       const pSwitch = pSurf + targetSw * kBar;
@@ -3462,6 +3595,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
 
     function createNewBlankProfile() {
       switchMainWorkspaceTab("main-view-planner", document.getElementById("main-tab-btn-planner"));
+      appState.waterType = "salt";
       const isMeters = (appState.depthUnits === "meters");
       const nameInput = document.getElementById("input-profile-name");
       if (nameInput) {
@@ -3530,19 +3664,20 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const cleanName = String(rawName || "").trim().slice(0, 64);
       if (!cleanName) return { error: "Display name cannot be empty." };
 
-      const hasCuft = opts.rated_cuft !== null && opts.rated_cuft !== undefined && opts.rated_cuft !== "";
-      const hasPsi = opts.rated_psi !== null && opts.rated_psi !== undefined && opts.rated_psi !== "";
-      const hasLiters = opts.water_liters !== null && opts.water_liters !== undefined && opts.water_liters !== "";
-      const hasBar = opts.rated_bar !== null && opts.rated_bar !== undefined && opts.rated_bar !== "";
+      const isProvided = v => v !== null && v !== undefined && !(typeof v === "string" && v.trim() === "");
+      const hasCuft = isProvided(opts.rated_cuft);
+      const hasPsi = isProvided(opts.rated_psi);
+      const hasLiters = isProvided(opts.water_liters);
+      const hasBar = isProvided(opts.rated_bar);
 
       if (!(hasPsi || hasBar) || !(hasCuft || hasLiters)) {
         return { error: "Provide Imperial (cuft + psi) or Metric (water liters + bar) cylinder specs." };
       }
 
-      let rPsi = hasPsi ? Number(opts.rated_psi) : null;
-      let rBar = hasBar ? Number(opts.rated_bar) : null;
-      let rCuft = hasCuft ? Number(opts.rated_cuft) : null;
-      let wLiters = hasLiters ? Number(opts.water_liters) : null;
+      let rPsi = hasPsi ? asStrictFiniteNumber(opts.rated_psi) : null;
+      let rBar = hasBar ? asStrictFiniteNumber(opts.rated_bar) : null;
+      let rCuft = hasCuft ? asStrictFiniteNumber(opts.rated_cuft) : null;
+      let wLiters = hasLiters ? asStrictFiniteNumber(opts.water_liters) : null;
 
       if ((rPsi !== null && !Number.isFinite(rPsi)) || (rBar !== null && !Number.isFinite(rBar)) ||
           (rCuft !== null && !Number.isFinite(rCuft)) || (wLiters !== null && !Number.isFinite(wLiters))) {
@@ -3606,11 +3741,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
     }
 
     function saveBrowserCustomCylinders(cylMap) {
-      try {
-        localStorage.setItem(CUSTOM_CYLINDERS_STORAGE_KEY, JSON.stringify(cylMap));
-      } catch (e) {
-        // Storage unavailable
-      }
+      return safeStorageSet(CUSTOM_CYLINDERS_STORAGE_KEY, JSON.stringify(cylMap));
     }
 
     function getAllCylinders() {
@@ -3857,17 +3988,33 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
 
     function getCustomProfiles() {
       try {
-        const raw = localStorage.getItem(CUSTOM_PROFILES_STORAGE_KEY);
+        const raw = safeStorageGet(CUSTOM_PROFILES_STORAGE_KEY, null);
         if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
+        const parsed = stripUnsafeKeys(JSON.parse(raw));
+        if (!Array.isArray(parsed)) return [];
+        const sanitized = [];
+        parsed.slice(0, 50).forEach((item, idx) => {
+          if (!item || typeof item !== "object") return;
+          const cfg = sanitizeImportedConfig(item.config);
+          if (!cfg) return;
+          const rawId = String(item.profile_id || ("custom-profile-" + (idx + 1))).replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 64);
+          const pid = rawId || ("custom-profile-" + (idx + 1));
+          const title = String(item.title || pid).trim().slice(0, 120) || pid;
+          sanitized.push({
+            profile_id: pid,
+            title,
+            scenario_type: String(item.scenario_type || "User Saved Dive Profile").slice(0, 80),
+            config: cfg
+          });
+        });
+        return sanitized;
       } catch (e) {
         return [];
       }
     }
 
     function saveCustomProfiles(list) {
-      localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify(list));
+      return safeStorageSet(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify(list));
     }
 
     function clearAllLocalData() {
@@ -3944,10 +4091,10 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         o2_narcotic: cfg.o2Narcotic,
         depth_units: cfg.depthUnits,
         volume_units: cfg.volumeUnits,
-        pressure_units: "psi",
+        pressure_units: cfg.depthUnits === "meters" ? "bar" : "psi",
         setpoint_units: cfg.spUnits,
         elevation_ft: cfg.elevationFt,
-        water_type: "salt",
+        water_type: cfg.waterType || "salt",
         stop_size: cfg.stopSize,
         last_oc_stop: cfg.lastOcStop,
         last_ccr_stop: cfg.lastCcrStop,
@@ -3991,9 +4138,9 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       } else {
         customList.unshift(entry);
       }
-      saveCustomProfiles(customList);
+      const persisted = saveCustomProfiles(customList);
       populatePresetDropdown(slugId);
-      flashProfileStatus("[SAVED TO DROPDOWN]");
+      flashProfileStatus(persisted ? "[SAVED TO DROPDOWN]" : "[STORAGE UNAVAILABLE - NOT PERSISTED]", !persisted);
     }
 
     function deleteSelectedProfileFromBrowser() {
@@ -4006,11 +4153,11 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         flashProfileStatus("[BUILT-IN PROFILE]", true);
         return;
       }
-      saveCustomProfiles(filtered);
+      const persisted = saveCustomProfiles(filtered);
       const fallbackId = (filtered[0] && filtered[0].profile_id) || (BENCHMARK_DATA.profiles[0] && BENCHMARK_DATA.profiles[0].profile_id);
       populatePresetDropdown(fallbackId);
       if (fallbackId) loadBenchmarkPreset(fallbackId);
-      flashProfileStatus("[DELETED PROFILE]");
+      flashProfileStatus(persisted ? "[DELETED PROFILE]" : "[STORAGE UNAVAILABLE]", !persisted);
     }
 
     const SAFETY_VERIFICATION_NOTICE =
@@ -4062,8 +4209,9 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
 
     function sanitizeImportedGas(rawGas, fallbackRole) {
       if (!rawGas || typeof rawGas !== "object") return null;
-      const fO2 = Number(rawGas.f_o2);
-      const fHe = Number(rawGas.f_he || 0);
+      if (rawGas.enabled !== undefined && typeof rawGas.enabled !== "boolean") return null;
+      const fO2 = asStrictFiniteNumber(rawGas.f_o2);
+      const fHe = rawGas.f_he === undefined ? 0 : asStrictFiniteNumber(rawGas.f_he);
       if (!Number.isFinite(fO2) || !Number.isFinite(fHe) || fO2 < 0.01 || fO2 > 1.0 || fHe < 0 || fHe > 0.99 || fO2 + fHe > 1.0001) {
         return null;
       }
@@ -4073,9 +4221,11 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const cyl = Object.prototype.hasOwnProperty.call(allCyls, rawGas.cylinder_preset)
         ? rawGas.cylinder_preset
         : "AL80";
-      const startPsi = Number(rawGas.start_pressure_psi);
-      const maxPo2 = Number(rawGas.max_po2);
-      const swDepth = rawGas.switch_depth === null || rawGas.switch_depth === undefined ? null : Number(rawGas.switch_depth);
+      const startPsi = asStrictFiniteNumber(rawGas.start_pressure_psi);
+      const maxPo2 = asStrictFiniteNumber(rawGas.max_po2);
+      const swDepth = rawGas.switch_depth === null || rawGas.switch_depth === undefined
+        ? null
+        : asStrictFiniteNumber(rawGas.switch_depth);
       return {
         name: String(rawGas.name || formatGasName(fO2, fHe)).trim().slice(0, 64) || formatGasName(fO2, fHe),
         f_o2: fO2,
@@ -4085,7 +4235,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         switch_depth: swDepth !== null && Number.isFinite(swDepth) && swDepth >= 0 ? swDepth : null,
         cylinder_preset: cyl,
         start_pressure_psi: Number.isFinite(startPsi) && startPsi > 0 ? startPsi : 3000,
-        enabled: rawGas.enabled !== false
+        enabled: rawGas.enabled !== undefined ? rawGas.enabled : true
       };
     }
 
@@ -4094,16 +4244,18 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const c = stripUnsafeKeys(rawCfg);
       const diveMode = c.dive_mode === "CCR" ? "CCR" : (c.dive_mode === "OC" ? "OC" : null);
       if (!diveMode || !Array.isArray(c.segments) || !c.segments.length) return null;
+      if (c.include_bailout !== undefined && typeof c.include_bailout !== "boolean") return null;
+      if (c.o2_narcotic !== undefined && typeof c.o2_narcotic !== "boolean") return null;
       const depthUnits = c.depth_units === "meters" ? "meters" : "feet";
       const maxD = depthUnits === "feet" ? 1000 : 305;
       const seg0 = c.segments[0];
-      const depth = Number(seg0 && seg0.depth);
-      const timeMin = Number(seg0 && seg0.time_min);
+      const depth = asStrictFiniteNumber(seg0 && seg0.depth);
+      const timeMin = asStrictFiniteNumber(seg0 && seg0.time_min);
       if (!Number.isFinite(depth) || depth <= 0 || depth > maxD || !Number.isFinite(timeMin) || timeMin <= 0) {
         return null;
       }
       const clampNum = (v, minV, maxV, defV) => {
-        const n = Number(v);
+        const n = asStrictFiniteNumber(v);
         return Number.isFinite(n) && n >= minV && n <= maxV ? n : defV;
       };
       const gfLow = clampNum(c.gf_low, 1, 100, 30);
@@ -4117,11 +4269,11 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const ccrDil = c.ccr_diluent ? sanitizeImportedGas(c.ccr_diluent, "diluent") : null;
       return {
         dive_mode: diveMode,
-        include_bailout: c.include_bailout !== false,
+        include_bailout: c.include_bailout !== undefined ? c.include_bailout : true,
         zhl16c_comp1_variant: c.zhl16c_comp1_variant === "1" ? "1" : "1b",
         gf_low: gfLow,
         gf_high: gfHigh,
-        o2_narcotic: c.o2_narcotic !== false,
+        o2_narcotic: c.o2_narcotic !== undefined ? c.o2_narcotic : true,
         depth_units: depthUnits,
         volume_units: c.volume_units === "liters" ? "liters" : "cuft",
         pressure_units: c.pressure_units === "bar" ? "bar" : "psi",
@@ -4231,6 +4383,10 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
           event.target.value = "";
         }
       };
+      reader.onerror = function() {
+        flashProfileStatus("[FILE READ ERROR]", true);
+        event.target.value = "";
+      };
       reader.readAsText(file);
     }
 
@@ -4248,9 +4404,11 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         nameInput.value = item.title;
       }
 
+      const prevDepthUnits = appState.depthUnits;
       appState.diveMode = c.dive_mode;
       appState.depthUnits = c.depth_units;
       appState.volumeUnits = c.volume_units;
+      appState.waterType = c.water_type === "fresh" ? "fresh" : "salt";
 
       const btnOc = document.getElementById("mode-btn-oc");
       const btnCcr = document.getElementById("mode-btn-ccr");
@@ -4259,13 +4417,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       btnCcr.classList.toggle("active", c.dive_mode === "CCR");
       btnCcr.setAttribute("aria-pressed", c.dive_mode === "CCR" ? "true" : "false");
       document.getElementById("bailout-view-toggle").style.display = c.dive_mode === "CCR" ? "inline-flex" : "none";
-      const btnFeet = document.getElementById("unit-btn-feet");
-      const btnMeters = document.getElementById("unit-btn-meters");
-      btnFeet.classList.toggle("active", c.depth_units === "feet");
-      btnFeet.setAttribute("aria-pressed", c.depth_units === "feet" ? "true" : "false");
-      btnMeters.classList.toggle("active", c.depth_units === "meters");
-      btnMeters.setAttribute("aria-pressed", c.depth_units === "meters" ? "true" : "false");
-      document.querySelectorAll(".unit-depth-lbl").forEach(el => { el.textContent = c.depth_units === "meters" ? "m" : "ft"; });
+      applyUnitLabelsAndConvertTools(prevDepthUnits, c.depth_units);
 
       document.getElementById("input-depth").value = c.segments[0].depth;
       document.getElementById("input-time").value = c.segments[0].time_min;
@@ -4289,7 +4441,9 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       document.getElementById("input-elevation").value = c.elevation_ft;
 
       if (c.dive_mode === "CCR") {
-        appState.gases = [c.ccr_diluent, ...(c.bailout_gases || [])].filter(Boolean).map(g => ({ ...g }));
+        const dil = c.ccr_diluent ? { ...c.ccr_diluent, role: "diluent" } : null;
+        const bos = (c.bailout_gases || []).map(g => ({ ...g, role: g.role === "diluent" ? "bailout" : (g.role || "bailout") }));
+        appState.gases = [dil, ...bos].filter(Boolean);
       } else {
         appState.gases = (c.oc_gases || []).map(g => ({ ...g }));
       }
@@ -4334,10 +4488,26 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
     benchmarks = load_precomputed_benchmarks()
     html_out = generate_dashboard_html(benchmarks)
     out_path = PROJECT_ROOT / "dashboard.html"
-    out_path.write_text(html_out, encoding="utf-8")
+    fd, tmp_name = tempfile.mkstemp(prefix=".dashboard.", suffix=".tmp", dir=str(PROJECT_ROOT))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(html_out)
+        os.replace(tmp_name, out_path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
     rel_path = out_path.relative_to(PROJECT_ROOT).as_posix()
     print(f"Generated {rel_path} ({len(html_out)} bytes) with {len(benchmarks['profiles'])} benchmark profiles.")
     return 0

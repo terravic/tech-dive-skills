@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from typing import Optional
 import unittest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -17,12 +19,22 @@ CLI_SCRIPT = PROJECT_ROOT / "scripts" / "zhl16c_planner.py"
 class TestCliSmoke(unittest.TestCase):
     """Executes scripts/zhl16c_planner.py subcommands from the command line."""
 
-    def _run_cli(self, args: list[str]) -> subprocess.CompletedProcess[str]:
+    def _run_cli(
+        self, args: list[str], env_override: Optional[dict[str, str]] = None
+    ) -> subprocess.CompletedProcess[str]:
+        env = os.environ.copy()
+        env.setdefault("PYTHONUTF8", "1")
+        env.setdefault("PYTHONIOENCODING", "utf-8")
+        if env_override:
+            env.update(env_override)
         return subprocess.run(
             [sys.executable, str(CLI_SCRIPT)] + args,
             cwd=str(PROJECT_ROOT),
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
             check=False,
         )
 
@@ -255,7 +267,7 @@ class TestCliSmoke(unittest.TestCase):
         self.assertIn("ERR_GF_RANGE", proc_val.stderr)
 
         # Malformed JSON file -> exit code 3
-        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tmp:
+        with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as tmp:
             tmp.write("{invalid_json: true")
             tmp_path = tmp.name
         try:
@@ -264,6 +276,92 @@ class TestCliSmoke(unittest.TestCase):
             self.assertIn("ERR_MALFORMED_JSON", proc_json.stderr)
         finally:
             Path(tmp_path).unlink(missing_ok=True)
+
+    def test_cli_validation_hardening_and_cp1252_and_rebuild_import(self) -> None:
+        # 1. Malformed --deco-gases (<4 fields or non-numeric) must fail closed with exit code 2
+        proc_short = self._run_cli(["--json", "plan", "--depth", "150", "--time", "20", "--deco-gases", "EAN50:0.50:0.0"])
+        self.assertEqual(proc_short.returncode, 2)
+        self.assertIn("ERR_GAS_FRACTIONS", proc_short.stderr)
+
+        proc_nan_gas = self._run_cli(["--json", "plan", "--depth", "150", "--time", "20", "--deco-gases", "EAN50:bad:0.0:70"])
+        self.assertEqual(proc_nan_gas.returncode, 2)
+        self.assertIn("ERR_GAS_FRACTIONS", proc_nan_gas.stderr)
+
+        # 2. Explicit empty CLI string flags must fail closed with exit code 2 (never fallback to default store)
+        for bad_cmd in [
+            ["profiles", "--action", "list", "--profiles-file", ""],
+            ["--json", "plan", "--depth", "100", "--time", "20", "--cylinder", ""],
+            ["--json", "plan", "--input-file", ""],
+            ["--json", "plan", "--profile-id", ""],
+            ["--json", "plan", "--depth", "100", "--time", "20", "--save-profile-id", ""],
+            ["gas-tools", "--depth", "100", "--f-o2", "0.32", "--max-po2", "nan"],
+            ["gas-tools", "--depth", "100", "--f-o2", "0.32", "--max-po2", "-1.4"],
+        ]:
+            with self.subTest(cmd=bad_cmd):
+                proc = self._run_cli(bad_cmd)
+                self.assertEqual(proc.returncode, 2, msg=f"Expected rc=2 for {bad_cmd}, got {proc.returncode}: {proc.stderr}")
+
+        # 3. Malformed store JSON (profiles: null) returns exit code 3
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bad_store = Path(tmpdir) / "null_profiles.json"
+            bad_store.write_text('{"profiles": null}', encoding="utf-8")
+            proc_store = self._run_cli(["profiles", "--action", "list", "--profiles-file", str(bad_store)])
+            self.assertEqual(proc_store.returncode, 3)
+            self.assertIn("ERR_MALFORMED_JSON", proc_store.stderr)
+
+            proc_pid = self._run_cli(["plan", "--profile-id", "ANY", "--profiles-file", str(bad_store)])
+            self.assertEqual(proc_pid.returncode, 3)
+            self.assertIn("ERR_MALFORMED_JSON", proc_pid.stderr)
+
+        # 4. Metric CLI bailout-sizing uses O2 100% at 6 m and metric bailout RMV
+        proc_bs = self._run_cli([
+            "bailout-sizing", "--depth", "70", "--time", "25", "--depth-units", "meters", "--volume-units", "liters",
+        ])
+        self.assertEqual(proc_bs.returncode, 0, msg=proc_bs.stderr)
+        bs_out = json.loads(proc_bs.stdout)
+        o2_rec = next(r for r in bs_out["stage_cylinder_recommendations"] if "O2" in r["gas_name"])
+        self.assertGreater(o2_rec["volume_consumed"], 100.0)
+
+        # 5. Windows cp1252 stdio must not crash on non-cp1252 Unicode gas names in table output
+        proc_cp1252 = self._run_cli(
+            ["plan", "--depth", "100", "--time", "20", "--deco-gases", "Nitrox \u03b1:0.50:0.0:70"],
+            env_override={"PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"},
+        )
+        self.assertEqual(proc_cp1252.returncode, 0, msg=proc_cp1252.stderr)
+
+        # 6. Direct-script execution (sys.path[0] == scripts/) resolves 'from scripts import build_dashboard'
+        rebuild_probe = (
+            "import os, pathlib, sys\n"
+            f"scripts_dir = {str(PROJECT_ROOT / 'scripts')!r}\n"
+            f"root_dir = {str(PROJECT_ROOT)!r}\n"
+            "sys.path = [scripts_dir] + [\n"
+            "    p for p in sys.path\n"
+            "    if p and pathlib.Path(p).resolve() != pathlib.Path(root_dir).resolve()\n"
+            "]\n"
+            "assert 'scripts' not in sys.modules\n"
+            "import zhl16c_planner as zp\n"
+            "orig_replace = os.replace\n"
+            "captured = []\n"
+            "def fake_replace(src, dst):\n"
+            "    captured.append(str(dst))\n"
+            "    os.unlink(src)\n"
+            "os.replace = fake_replace\n"
+            "try:\n"
+            "    ok = zp._rebuild_dashboard_if_present()\n"
+            "finally:\n"
+            "    os.replace = orig_replace\n"
+            "assert ok is True, 'Expected _rebuild_dashboard_if_present() to return True'\n"
+            "assert any(d.endswith('dashboard.html') for d in captured), captured\n"
+        )
+        proc_probe = subprocess.run(
+            [sys.executable, "-c", rebuild_probe],
+            cwd=str(PROJECT_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(proc_probe.returncode, 0, msg=proc_probe.stderr)
 
 
 if __name__ == "__main__":

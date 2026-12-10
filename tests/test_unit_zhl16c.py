@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 import sys
@@ -336,6 +337,193 @@ class TestZhl16cMathematics(unittest.TestCase):
             with self.assertRaises(p.DivePlannerValidationError) as ctx:
                 p.calculate_cylinder_fill_capacity("HP130", 3442.0, "psi", profiles_file=store)
             self.assertEqual(ctx.exception.code, "ERR_CYLINDER_ID")
+
+    def test_metric_mode_solvers_use_metric_defaults(self) -> None:
+        # 1. Metric CCR bailout sizing must use 3 m stops (using O2 at 6 m) and metric RMV (~25 L/min)
+        bs = p.solve_ccr_bailout_sizing(
+            depth=70.0, bottom_time_min=25.0, depth_units="meters", volume_units="liters"
+        )
+        o2_rec = next(r for r in bs["stage_cylinder_recommendations"] if "O2" in r["gas_name"])
+        self.assertGreater(o2_rec["volume_consumed"], 100.0)
+        total_bo_liters = sum(r["volume_consumed"] for r in bs["stage_cylinder_recommendations"])
+        self.assertGreater(total_bo_liters, 2000.0)
+        self.assertNotEqual(bs["stage_cylinder_recommendations"][0]["recommended_stage_cylinder"], "AL40")
+
+        # 2. Metric max-time solver must use 20 L/min RMV, yielding realistic bottom time on a 12L tank
+        mt = p.solve_max_time_at_depth(
+            depth=30.0, f_o2=0.32, f_he=0.0, cylinder_preset="12L_232",
+            fill_pressure_psi=3365.0, depth_units="meters", volume_units="liters",
+        )
+        self.assertLess(mt["tank_limited_max_bottom_time_min"], 45.0)
+        self.assertGreater(mt["tank_limited_max_bottom_time_min"], 10.0)
+
+        # 3. Direct DiveConfig(depth_units="meters") at 50 m / 25 min on Air clears cleanly on 3 m stops
+        cfg_m = p.DiveConfig(
+            depth_units="meters",
+            volume_units="liters",
+            segments=[{"depth": 50.0, "time_min": 25.0}],
+            oc_gases=[p.GasMix(name="Air (21%)", f_o2=0.21, f_he=0.0, role="bottom")],
+        )
+        self.assertEqual(cfg_m.stop_size, 3.0)
+        self.assertEqual(cfg_m.last_oc_stop, 3.0)
+        self.assertEqual(cfg_m.bottom_rmv, 20.0)
+        res_m = p.plan_dive(cfg_m)
+        self.assertLess(res_m["primary_plan"]["summary"]["total_deco_min"], 200.0)
+        self.assertFalse(any("DECO_TIMEOUT_WARNING" in w for w in res_m["primary_plan"]["warnings"]))
+
+        # 4. Metric max-depth and rock-bottom use metric defaults (30 m END, 21 m switch, 28 L/min, 9 m/min)
+        md = p.solve_max_depth_envelope(
+            cylinder_preset="12L_232", fill_pressure_psi=3365.0, f_o2=0.21, f_he=0.0,
+            depth_units="meters", volume_units="liters",
+        )
+        self.assertAlmostEqual(md["ceilings"]["mnd_narcosis_limit"], 30.0, delta=0.5)
+
+        rb = p.solve_rock_bottom(
+            depth=55.0, bottom_time_min=25.0, cylinder_preset="D12_232", fill_pressure_psi=3365.0,
+            depth_units="meters", volume_units="liters",
+        )
+        self.assertEqual(rb["first_gas_switch_depth"], 21.0)
+        self.assertEqual(rb["ascent_rate"], 9.0)
+        self.assertEqual(rb["team_stressed_rmv"], 56.0)
+
+    def test_trimix_topup_blending_and_mode_validation(self) -> None:
+        # Invalid mode raises ERR_MODE
+        with self.assertRaises(p.DivePlannerValidationError) as ctx_mode:
+            p.calculate_gas_blender(mode="invalid_mode", target_pressure=3000.0)
+        self.assertEqual(ctx_mode.exception.code, "ERR_MODE")
+
+        # Tx 50/20 @ 3000 psi from empty using Tx 21/35 top-up is impossible (top-up adds >20% He)
+        with self.assertRaises(p.DivePlannerValidationError) as ctx_imp:
+            p.calculate_gas_blender(
+                mode="partial_pressure",
+                start_pressure=0.0,
+                target_pressure=3000.0,
+                target_f_o2=0.50,
+                target_f_he=0.20,
+                topup_f_o2=0.21,
+                topup_f_he=0.35,
+            )
+        self.assertEqual(ctx_imp.exception.code, "ERR_BLEND_IMPOSSIBLE")
+
+        # Tx 18/45 @ 3000 psi from empty using Tx 21/35 top-up is physically valid and exact
+        tx_valid = p.calculate_gas_blender(
+            mode="partial_pressure",
+            start_pressure=0.0,
+            target_pressure=3000.0,
+            target_f_o2=0.18,
+            target_f_he=0.45,
+            topup_f_o2=0.21,
+            topup_f_he=0.35,
+        )
+        final_o2 = (tx_valid["add_oxygen"] + tx_valid["add_topup_air"] * 0.21) / 3000.0
+        final_he = (tx_valid["add_helium"] + tx_valid["add_topup_air"] * 0.35) / 3000.0
+        final_n2 = (tx_valid["add_topup_air"] * 0.44) / 3000.0
+        self.assertAlmostEqual(final_o2, 0.18, places=3)
+        self.assertAlmostEqual(final_he, 0.45, places=3)
+        self.assertAlmostEqual(final_n2, 0.37, places=3)
+
+        # Residual Air (1000 psi) + Tx 21/35 top-up -> Tx 50/20 @ 3000 psi is valid and exact
+        tx_res = p.calculate_gas_blender(
+            mode="partial_pressure",
+            start_pressure=1000.0,
+            start_f_o2=0.21,
+            start_f_he=0.0,
+            target_pressure=3000.0,
+            target_f_o2=0.50,
+            target_f_he=0.20,
+            topup_f_o2=0.21,
+            topup_f_he=0.35,
+        )
+        res_o2 = (tx_res["usable_initial_pressure"] * 0.21 + tx_res["add_oxygen"] + tx_res["add_topup_air"] * 0.21) / 3000.0
+        res_he = (tx_res["add_helium"] + tx_res["add_topup_air"] * 0.35) / 3000.0
+        self.assertAlmostEqual(res_o2, 0.50, places=3)
+        self.assertAlmostEqual(res_he, 0.20, places=3)
+
+    def test_shallow_dive_surfacing_and_deco_timeout_warning(self) -> None:
+        # Depth (8 ft) < last_oc_stop (10 ft) with deco required must still surface cleanly to 0.0 ft
+        shallow_cfg = p.DiveConfig(
+            elevation_ft=15000.0,
+            gf_low=1.0,
+            gf_high=1.0,
+            last_oc_stop=10.0,
+            stop_size=10.0,
+            segments=[{"depth": 8.0, "time_min": 60.0}],
+            oc_gases=[p.GasMix(name="Air (21%)", f_o2=0.21, f_he=0.0, role="bottom")],
+        )
+        res = p.plan_dive(shallow_cfg)
+        steps = res["primary_plan"]["steps"]
+        self.assertEqual(steps[-1]["depth"], 0.0)
+        self.assertLessEqual(res["primary_plan"]["summary"]["first_stop_depth"], 8.0)
+
+        # Impossible clearance at explicit 10 m last stop on Air emits DECO_TIMEOUT_WARNING
+        stuck_cfg = p.DiveConfig(
+            depth_units="meters",
+            volume_units="liters",
+            stop_size=10.0,
+            last_oc_stop=10.0,
+            segments=[{"depth": 50.0, "time_min": 25.0}],
+            oc_gases=[p.GasMix(name="Air (21%)", f_o2=0.21, f_he=0.0, role="bottom")],
+        )
+        stuck_res = p.plan_dive(stuck_cfg)
+        self.assertTrue(any("DECO_TIMEOUT_WARNING" in w for w in stuck_res["primary_plan"]["warnings"]))
+
+    def test_boundary_validation_and_schema_parity(self) -> None:
+        # gas-tools rejects NaN, Inf, negative max_po2, non-bool o2_narcotic
+        with self.assertRaises(p.DivePlannerValidationError):
+            p.calculate_ead_end_mod_density(100.0, 0.32, 0.0, max_po2_ata=float("nan"))
+        with self.assertRaises(p.DivePlannerValidationError):
+            p.calculate_ead_end_mod_density(100.0, 0.32, 0.0, max_po2_ata=-1.4)
+        with self.assertRaises(p.DivePlannerValidationError):
+            p.calculate_ead_end_mod_density(100.0, 0.32, 0.0, o2_narcotic="false")  # type: ignore[arg-type]
+
+        # config_from_dict rejects string booleans and all-disabled OC gases
+        with self.assertRaises(p.DivePlannerValidationError):
+            p.config_from_dict({
+                "dive_mode": "OC",
+                "o2_narcotic": "false",
+                "segments": [{"depth": 100, "time_min": 20}],
+            })
+        with self.assertRaises(p.DivePlannerValidationError):
+            p.config_from_dict({
+                "dive_mode": "OC",
+                "segments": [{"depth": 100, "time_min": 20}],
+                "oc_gases": [{"name": "EAN32", "f_o2": 0.32, "f_he": 0.0, "enabled": "false"}],
+            })
+        with self.assertRaises(p.DivePlannerValidationError) as ctx_dis:
+            p.config_from_dict({
+                "dive_mode": "OC",
+                "segments": [{"depth": 100, "time_min": 20}],
+                "oc_gases": [{"name": "DisabledGas", "f_o2": 0.32, "f_he": 0.0, "enabled": False}],
+            })
+        self.assertEqual(ctx_dis.exception.code, "ERR_GAS_FRACTIONS")
+
+        # Malformed profile stores raise ERR_MALFORMED_JSON instead of TypeError/IndexError
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bad_store = Path(tmpdir) / "bad_profiles.json"
+            bad_store.write_text('{"profiles": null}', encoding="utf-8")
+            with self.assertRaises(p.DivePlannerValidationError) as ctx_s1:
+                p.list_saved_profiles(bad_store)
+            self.assertEqual(ctx_s1.exception.code, "ERR_MALFORMED_JSON")
+
+            bad_store.write_text('{"profiles": [{"profile_id": "p1", "config": {"segments": []}}]}', encoding="utf-8")
+            with self.assertRaises(p.DivePlannerValidationError) as ctx_s2:
+                p.list_saved_profiles(bad_store)
+            self.assertEqual(ctx_s2.exception.code, "ERR_MALFORMED_JSON")
+
+        # Schema parity: dive_plan_schema.json accepts plan_dive()["config"] (null ccr_diluent & null switch_depth)
+        schema = json.loads((PROJECT_ROOT / "assets" / "dive_plan_schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["properties"]["segments"]["items"]["properties"]["depth"]["exclusiveMinimum"], 0)
+        self.assertEqual(schema["properties"]["oc_gases"]["items"]["properties"]["switch_depth"]["type"], ["number", "null"])
+        self.assertEqual(schema["properties"]["bailout_gases"]["items"]["properties"]["switch_depth"]["type"], ["number", "null"])
+        self.assertEqual(schema["properties"]["ccr_diluent"]["type"], ["object", "null"])
+        self.assertEqual(schema["properties"]["ccr_diluent"]["required"], ["name", "f_o2", "f_he"])
+
+        oc_res = p.plan_dive(p.DiveConfig(segments=[{"depth": 100.0, "time_min": 20.0}]), auto_best_gas=True)
+        self.assertIsNone(oc_res["config"]["ccr_diluent"])
+        self.assertIsNone(oc_res["config"]["oc_gases"][0]["switch_depth"])
+        # Round-trip plan_dive()["config"] back through config_from_dict() cleanly
+        round_tripped = p.config_from_dict(oc_res["config"])
+        self.assertEqual(round_tripped.dive_mode, "OC")
 
 
 if __name__ == "__main__":

@@ -97,11 +97,15 @@ class TestSystemEndToEnd(unittest.TestCase):
         self.assertEqual(len(res_v3e["stage_cylinder_recommendations"]), 3)
 
     def test_dashboard_design_md_compliance(self) -> None:
-        exit_code = build_dashboard.main()
-        self.assertEqual(exit_code, 0)
+        generated_html = build_dashboard.generate_dashboard_html(build_dashboard.load_precomputed_benchmarks())
         dash_path = PROJECT_ROOT / "dashboard.html"
         self.assertTrue(dash_path.exists())
         html = dash_path.read_text(encoding="utf-8")
+        self.assertEqual(
+            html,
+            generated_html,
+            msg="Committed dashboard.html is out of sync with build_dashboard.py",
+        )
 
         # Verify required DESIGN.md theme selector elements and tokens
         for required_token in [
@@ -376,8 +380,7 @@ class TestSystemEndToEnd(unittest.TestCase):
 
         # 2. Execute the actual inline dashboard script under Node.js to verify runtime behavior & Python parity
         node_bin = shutil.which("node")
-        if not node_bin:
-            return
+        self.assertIsNotNone(node_bin, msg="Node.js is required for client-side dashboard verification.")
         script_match = re.search(r"<script>(.*)</script>", html, re.S)
         self.assertIsNotNone(script_match, "Inline <script> not found in dashboard.html")
         inline_js = script_match.group(1)
@@ -569,7 +572,7 @@ class TestSystemEndToEnd(unittest.TestCase):
             process.stdout.write(JSON.stringify(results));
             """.replace("SCRIPT_SRC", json.dumps(inline_js))
         )
-        proc = subprocess.run([node_bin], input=harness, capture_output=True, text=True, check=False)
+        proc = subprocess.run([node_bin], input=harness, capture_output=True, text=True, encoding="utf-8", check=False)
         self.assertEqual(proc.returncode, 0, msg=f"Node execution failed: {proc.stderr}")
         out = json.loads(proc.stdout)
 
@@ -930,6 +933,7 @@ class TestSystemEndToEnd(unittest.TestCase):
             input=harness,
             capture_output=True,
             text=True,
+            encoding="utf-8",
             check=False,
         )
         self.assertEqual(proc.returncode, 0, msg=f"Node execution failed: {proc.stderr}")
@@ -969,6 +973,313 @@ class TestSystemEndToEnd(unittest.TestCase):
         self.assertTrue(out["afterImportHasHp130"])
         self.assertTrue(out["deletedHp130"])
         self.assertFalse(out["afterDeleteHasHp130"])
+
+    def test_dashboard_storage_guard_parity_and_sanitization(self) -> None:
+        html = (PROJECT_ROOT / "dashboard.html").read_text(encoding="utf-8")
+        self.assertIn("#chart-hover-tooltip,", html)
+        self.assertIn(".chart-tooltip,", html)
+        self.assertIn("reader.onerror", html)
+
+        node_bin = shutil.which("node")
+        self.assertIsNotNone(node_bin, msg="Node.js is required for client-side dashboard verification.")
+        m = re.search(r"<script>(.*?)</script>", html, re.S)
+        self.assertIsNotNone(m)
+        script_src = m.group(1)
+
+        # Compute Python reference for SYNTH-ALTITUDE-METRIC-40M and SYNTH-CCR-BAILOUT-250FT
+        profiles_payload = json.loads((PROJECT_ROOT / "assets" / "synthetic_dive_profiles.json").read_text(encoding="utf-8"))
+        alt_profile = next(x for x in profiles_payload["profiles"] if x["profile_id"] == "SYNTH-ALTITUDE-METRIC-40M")
+        py_alt = p.plan_dive(p.config_from_dict(alt_profile["config"]))["primary_plan"]["summary"]
+
+        harness = (
+            """
+            const vm = require('vm');
+            const SCRIPT = __SCRIPT_SRC__;
+
+            function makeEl(extra = {}) {
+              return Object.assign({
+                value: '',
+                innerHTML: '',
+                textContent: '',
+                style: {},
+                attrs: {},
+                children: [],
+                classList: { toggle: () => {} },
+                setAttribute(k, v) { this.attrs[k] = String(v); },
+                getAttribute(k) { return this.attrs[k] !== undefined ? this.attrs[k] : null; },
+                removeAttribute(k) { delete this.attrs[k]; },
+                hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k); },
+                appendChild(ch) { this.children.push(ch); },
+                focus() {},
+              }, extra);
+            }
+
+            // 1. Strict localStorage SecurityError must NOT crash script init
+            const deniedCtx = {
+              console, Math, Number, String, Boolean, Array, Object, Set, JSON, RegExp, Date,
+              Infinity, NaN, isNaN, isFinite,
+              setTimeout: () => {},
+              localStorage: {
+                getItem: () => { throw new Error('SecurityError: Access is denied'); },
+                setItem: () => { throw new Error('QuotaExceededError'); },
+                removeItem: () => { throw new Error('SecurityError'); },
+              },
+              window: { addEventListener: () => {}, matchMedia: () => ({ matches: false, addEventListener: () => {} }) },
+              document: {
+                documentElement: { setAttribute: () => {} },
+                getElementById: () => null,
+                querySelectorAll: () => [],
+                addEventListener: () => {},
+              },
+            };
+            vm.createContext(deniedCtx);
+            vm.runInContext(SCRIPT, deniedCtx);
+            const storageInitOk = vm.runInContext('currentThemeMode', deniedCtx) === 'light';
+            const saveFailedGracefully = deniedCtx.saveCustomProfiles([]) === false;
+
+            // 2. Full interactive VM for Python-vs-JS parity, metric UI conversion, shallow surfacing, and sanitization
+            const storage = {};
+            const lblDepth = [makeEl({ textContent: 'ft' })];
+            const lblRmv = [makeEl({ textContent: 'cuft/min' })];
+            const lblRate = [makeEl({ textContent: 'fpm' })];
+            const lblPress = [makeEl({ textContent: 'psi' })];
+            const elements = {
+              'input-profile-name': makeEl({ value: '' }),
+              'input-depth': makeEl({ value: '180' }),
+              'input-time': makeEl({ value: '25' }),
+              'input-gf-low': makeEl({ value: '30' }),
+              'input-gf-high': makeEl({ value: '85' }),
+              'input-comp1': makeEl({ value: '1b' }),
+              'input-o2-narc': makeEl({ value: 'true' }),
+              'input-sp-bottom': makeEl({ value: '1.20' }),
+              'input-sp-deco': makeEl({ value: '1.30' }),
+              'input-sp-units': makeEl({ value: 'ATA' }),
+              'input-stop-size': makeEl({ value: '10' }),
+              'input-last-oc-stop': makeEl({ value: '10' }),
+              'input-last-ccr-stop': makeEl({ value: '10' }),
+              'input-min-stop-sec': makeEl({ value: '60' }),
+              'input-rmv-bottom': makeEl({ value: '0.75' }),
+              'input-rmv-deco': makeEl({ value: '0.60' }),
+              'input-rate-desc': makeEl({ value: '60' }),
+              'input-rate-asc': makeEl({ value: '30' }),
+              'input-rate-deco': makeEl({ value: '30' }),
+              'input-rate-surf': makeEl({ value: '10' }),
+              'input-elevation': makeEl({ value: '0' }),
+              'mode-btn-oc': makeEl(),
+              'mode-btn-ccr': makeEl(),
+              'unit-btn-feet': makeEl(),
+              'unit-btn-meters': makeEl(),
+              'bailout-view-toggle': makeEl(),
+              'gas-inventory-tbody': makeEl(),
+              'u1-depth': makeEl({ value: '130' }),
+              'u1-fo2': makeEl({ value: '32' }),
+              'u1-fhe': makeEl({ value: '0' }),
+              'u1-cylinder': makeEl({ value: 'AL80' }),
+              'u1-max-po2': makeEl({ value: '1.40' }),
+              'u1-max-end': makeEl({ value: '100' }),
+              'u1-results-box': makeEl(),
+              'u2-depth': makeEl({ value: '200' }),
+              'u2-po2': makeEl({ value: '1.40' }),
+              'u2-end': makeEl({ value: '100' }),
+              'u2-results-box': makeEl(),
+              'u3-cylinder': makeEl({ value: '2xLP85' }),
+              'u3-start-psi': makeEl({ value: '500' }),
+              'u3-target-psi': makeEl({ value: '2640' }),
+              'u3-start-fo2': makeEl({ value: '18' }),
+              'u3-start-fhe': makeEl({ value: '45' }),
+              'u3-target-fo2': makeEl({ value: '21' }),
+              'u3-target-fhe': makeEl({ value: '35' }),
+              'u3-results-box': makeEl(),
+              'u4-depth': makeEl({ value: '180' }),
+              'u4-cylinder': makeEl({ value: '2xLP85' }),
+              'u4-fill-pressure': makeEl({ value: '2640' }),
+              'u4-switch-depth': makeEl({ value: '70' }),
+              'u4-stressed-rmv': makeEl({ value: '1.00' }),
+              'u4-divers': makeEl({ value: '2' }),
+              'u4-problem-min': makeEl({ value: '1.0' }),
+              'u4-ascent-rate': makeEl({ value: '30' }),
+              'u4-results-box': makeEl(),
+              'u5-start-cns': makeEl({ value: '45' }),
+              'u4-si-min': makeEl({ value: '90' }),
+              'u5-results-box': makeEl(),
+            };
+            const ctx = {
+              console, Math, Number, String, Boolean, Array, Object, Set, JSON, RegExp, Date,
+              Infinity, NaN, isNaN, isFinite,
+              setTimeout: () => {},
+              localStorage: {
+                getItem: k => (Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null),
+                setItem: (k, v) => { storage[k] = String(v); },
+                removeItem: k => { delete storage[k]; },
+              },
+              window: { addEventListener: () => {}, matchMedia: () => ({ matches: false, addEventListener: () => {} }) },
+              document: {
+                documentElement: { setAttribute: () => {} },
+                getElementById: id => elements[id] || null,
+                querySelectorAll: sel => {
+                  if (sel === '.unit-depth-lbl') return lblDepth;
+                  if (sel === '.unit-rmv-lbl') return lblRmv;
+                  if (sel === '.unit-rate-lbl') return lblRate;
+                  if (sel === '.unit-pressure-lbl') return lblPress;
+                  return [];
+                },
+                addEventListener: () => {},
+                createElement: () => makeEl(),
+              },
+            };
+            vm.createContext(ctx);
+            vm.runInContext(SCRIPT, ctx);
+            ctx.recomputeDashboard = () => {};
+
+            // 2A. Load SYNTH-ALTITUDE-METRIC-40M: check freshwater + exact CNS parity + metric tool conversion
+            ctx.loadBenchmarkPreset('SYNTH-ALTITUDE-METRIC-40M');
+            const altCfg = ctx.readCurrentConfig();
+            const altPlan = ctx.executeSingleSchedule(altCfg, 'OC');
+            const metricToolsState = {
+              u1Depth: Number(elements['u1-depth'].value),
+              u1MaxEnd: Number(elements['u1-max-end'].value),
+              u2Depth: Number(elements['u2-depth'].value),
+              u2End: Number(elements['u2-end'].value),
+              u3Target: Number(elements['u3-target-psi'].value),
+              u4Depth: Number(elements['u4-depth'].value),
+              u4Fill: Number(elements['u4-fill-pressure'].value),
+              u4Rmv: Number(elements['u4-stressed-rmv'].value),
+              lblPress: lblPress[0].textContent,
+              lblRmv: lblRmv[0].textContent,
+              u3Html: elements['u3-results-box'].innerHTML,
+            };
+
+            // 2B. Load SYNTH-CCR-BAILOUT-250FT: check CCR vs BAILOUT cylinder logistics separation
+            ctx.loadBenchmarkPreset('SYNTH-CCR-BAILOUT-250FT');
+            const ccrCfg = ctx.readCurrentConfig();
+            const ccrPrimary = ctx.executeSingleSchedule(ccrCfg, 'CCR');
+            const ccrBailout = ctx.executeSingleSchedule(ccrCfg, 'BAILOUT');
+
+            // 2C. Shallow deco-requiring dive surfaces cleanly to 0 ft
+            const shallowPlan = ctx.executeSingleSchedule({
+              diveMode: 'OC', depthUnits: 'feet', volumeUnits: 'cuft', waterType: 'salt',
+              depth: 8, bottomTime: 60, gfLow: 1, gfHigh: 1, comp1: '1b', o2Narcotic: true,
+              spBottom: 1.2, spDeco: 1.3, spUnits: 'ATA', stopSize: 10, lastOcStop: 10, lastCcrStop: 10,
+              minStopSec: 60, bottomRmv: 0.75, decoRmv: 0.60, descentRate: 60, ascentRate: 30,
+              decoAscentRate: 30, surfaceAscentRate: 10, elevationFt: 15000,
+              gases: [{ name: 'Air (21%)', f_o2: 0.21, f_he: 0.0, role: 'bottom', max_po2: 1.4, switch_depth: null, cylinder_preset: 'AL80', start_pressure_psi: 3000, enabled: true }],
+            }, 'OC');
+
+            // 2D. Client validation: gfLow > gfHigh clamped, elevation > 15000 clamped (no NaN), negative setpoint clamped
+            elements['input-gf-low'].value = '90';
+            elements['input-gf-high'].value = '50';
+            elements['input-elevation'].value = '200000';
+            elements['input-sp-bottom'].value = '-5';
+            const clampedCfg = ctx.readCurrentConfig();
+            const clampedPlan = ctx.executeSingleSchedule(clampedCfg, 'OC');
+
+            // 2E. Strict import & localStorage sanitization (reject booleans/strings)
+            const boolCyl = ctx.deriveCylinderSpec('BoolTank', { rated_cuft: true, rated_psi: 3000 });
+            const badStrBoolCfg = ctx.sanitizeImportedConfig({
+              dive_mode: 'OC', o2_narcotic: 'false', segments: [{ depth: 100, time_min: 20 }],
+            });
+            const boolGfAndEmptySw = ctx.sanitizeImportedConfig({
+              dive_mode: 'OC', gf_low: true, segments: [{ depth: 100, time_min: 20 }],
+              oc_gases: [
+                { name: 'EAN32', f_o2: 0.32, f_he: 0.0, switch_depth: '', enabled: true },
+                { name: 'BadGas', f_o2: 0.50, f_he: 0.0, enabled: 'false' },
+              ],
+            });
+            storage['zhl16c-custom-profiles'] = JSON.stringify([
+              { profile_id: 'bad1', config: { dive_mode: 'OC', o2_narcotic: 'false', segments: [{ depth: 100, time_min: 20 }] } },
+              { profile_id: 'good1', title: 'Good', config: { dive_mode: 'OC', segments: [{ depth: 100, time_min: 20 }] } },
+            ]);
+            const sanitizedStoredProfiles = ctx.getCustomProfiles();
+
+            // 2F. selectBestDecoGas treats switch_depth=0 as auto-MOD (matches Python)
+            const autoSwGas = ctx.selectBestDecoGas(
+              10,
+              [{ name: 'O2 100%', f_o2: 1.0, f_he: 0.0, role: 'deco', max_po2: 1.6, switch_depth: 0, enabled: true }],
+              { name: 'Air', f_o2: 0.21, f_he: 0.0, role: 'bottom', max_po2: 1.4, enabled: true },
+              1.01325, 1.01325 / 33.0, 10
+            );
+
+            process.stdout.write(JSON.stringify({
+              storageInitOk,
+              saveFailedGracefully,
+              altWaterType: altCfg.waterType,
+              altSummary: altPlan.summary,
+              metricToolsState,
+              ccrPrimaryCylCount: ccrPrimary.cylinder_logistics.length,
+              ccrBailoutCylCount: ccrBailout.cylinder_logistics.length,
+              ccrBailoutIncludesDiluent: ccrBailout.cylinder_logistics.some(c => c.role === 'diluent'),
+              shallowFinalDepth: shallowPlan.steps[shallowPlan.steps.length - 1].depth,
+              clampedGfLow: clampedCfg.gfLow,
+              clampedGfHigh: clampedCfg.gfHigh,
+              clampedElev: clampedCfg.elevationFt,
+              clampedSpBottom: clampedCfg.spBottom,
+              clampedSurfGfFinite: Number.isFinite(clampedPlan.summary.surfacing_gf_pct),
+              boolCylHasError: Boolean(boolCyl && boolCyl.error),
+              badStrBoolCfg,
+              boolGfAndEmptySw,
+              sanitizedStoredIds: sanitizedStoredProfiles.map(x => x.profile_id),
+              autoSwGasName: autoSwGas.name,
+            }));
+            """.replace("__SCRIPT_SRC__", json.dumps(script_src))
+        )
+
+        proc = subprocess.run(
+            [node_bin],
+            input=harness,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"Node verification failed: {proc.stderr}")
+        out = json.loads(proc.stdout)
+
+        # Finding #7: localStorage SecurityError / QuotaExceededError graceful fallback
+        self.assertTrue(out["storageInitOk"])
+        self.assertTrue(out["saveFailedGracefully"])
+
+        # Finding #8: Python-vs-JS parity on SYNTH-ALTITUDE-METRIC-40M (freshwater + exact CNS)
+        self.assertEqual(out["altWaterType"], "fresh")
+        self.assertAlmostEqual(out["altSummary"]["final_cns_pct"], py_alt["final_cns_pct"], delta=0.15)
+        self.assertAlmostEqual(out["altSummary"]["final_otu"], py_alt["final_otu"], delta=0.15)
+        self.assertAlmostEqual(out["altSummary"]["max_density_g_l"], py_alt["max_density_g_l"], delta=0.05)
+        self.assertAlmostEqual(out["altSummary"]["total_deco_min"], py_alt["total_deco_min"], delta=0.1)
+
+        # Finding #8: Metric preset converts Diver Tools & unit labels cleanly
+        mt = out["metricToolsState"]
+        self.assertLess(mt["u1Depth"], 60)
+        self.assertLess(mt["u1MaxEnd"], 40)
+        self.assertLess(mt["u2Depth"], 80)
+        self.assertLess(mt["u2End"], 40)
+        self.assertLess(mt["u3Target"], 250)
+        self.assertLess(mt["u4Depth"], 80)
+        self.assertLess(mt["u4Fill"], 250)
+        self.assertEqual(mt["u4Rmv"], 28.0)
+        self.assertEqual(mt["lblPress"], "bar")
+        self.assertEqual(mt["lblRmv"], "L/min")
+        self.assertIn("bar", mt["u3Html"])
+
+        # Finding #8: CCR vs BAILOUT cylinder logistics separation & switch_depth=0 auto-MOD
+        self.assertEqual(out["ccrPrimaryCylCount"], 1)
+        self.assertEqual(out["ccrBailoutCylCount"], 4)
+        self.assertFalse(out["ccrBailoutIncludesDiluent"])
+        self.assertEqual(out["autoSwGasName"], "O2 100%")
+
+        # Finding #4 (JS): shallow dive surfaces cleanly
+        self.assertEqual(out["shallowFinalDepth"], 0.0)
+
+        # Finding #9: Client clamping & strict sanitization
+        self.assertEqual(out["clampedGfLow"], 50)
+        self.assertEqual(out["clampedGfHigh"], 50)
+        self.assertEqual(out["clampedElev"], 15000)
+        self.assertEqual(out["clampedSpBottom"], 0.4)
+        self.assertTrue(out["clampedSurfGfFinite"])
+        self.assertTrue(out["boolCylHasError"])
+        self.assertIsNone(out["badStrBoolCfg"])
+        self.assertEqual(out["boolGfAndEmptySw"]["gf_low"], 30)
+        self.assertEqual(len(out["boolGfAndEmptySw"]["oc_gases"]), 1)
+        self.assertIsNone(out["boolGfAndEmptySw"]["oc_gases"][0]["switch_depth"])
+        self.assertEqual(out["sanitizedStoredIds"], ["good1"])
 
 
 if __name__ == "__main__":

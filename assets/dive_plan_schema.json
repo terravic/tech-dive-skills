@@ -136,7 +136,7 @@
         "additionalProperties": false,
         "required": ["depth", "time_min"],
         "properties": {
-          "depth": { "type": "number", "minimum": 0, "maximum": 1000 },
+          "depth": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
           "time_min": { "type": "number", "exclusiveMinimum": 0 },
           "gas_name": { "type": "string" }
         }
@@ -154,7 +154,7 @@
           "f_o2": { "type": "number", "minimum": 0.01, "maximum": 1.0 },
           "f_he": { "type": "number", "minimum": 0.0, "maximum": 0.99 },
           "max_po2": { "type": "number", "minimum": 0.5, "maximum": 2.0 },
-          "switch_depth": { "type": "number", "minimum": 0 },
+          "switch_depth": { "type": ["number", "null"], "minimum": 0 },
           "cylinder_preset": { "type": "string" },
           "start_pressure_psi": { "type": "number", "exclusiveMinimum": 0 },
           "enabled": { "type": "boolean", "default": true }
@@ -162,8 +162,9 @@
       }
     },
     "ccr_diluent": {
-      "type": "object",
+      "type": ["object", "null"],
       "additionalProperties": false,
+      "required": ["name", "f_o2", "f_he"],
       "properties": {
         "name": { "type": "string" },
         "role": { "type": "string", "enum": ["diluent"] },
@@ -188,7 +189,7 @@
           "f_o2": { "type": "number", "minimum": 0.01, "maximum": 1.0 },
           "f_he": { "type": "number", "minimum": 0.0, "maximum": 0.99 },
           "max_po2": { "type": "number", "minimum": 0.5, "maximum": 2.0 },
-          "switch_depth": { "type": "number", "minimum": 0 },
+          "switch_depth": { "type": ["number", "null"], "minimum": 0 },
           "cylinder_preset": { "type": "string" },
           "start_pressure_psi": { "type": "number", "exclusiveMinimum": 0 },
           "enabled": { "type": "boolean", "default": true }
