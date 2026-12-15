@@ -16,19 +16,15 @@
       --text-secondary: #57534E;
       --border-color: #E7E5E4;
       --border-control: #787774;
-      --accent-primary: #0D9488;
       --accent-primary-text: #0F766E;
       --btn-primary-bg: #0F766E;
       --btn-primary-text: #FFFFFF;
-      --accent-secondary: #D97706;
       --accent-secondary-text: #B45309;
       --btn-amber-bg: #B45309;
       --btn-amber-text: #FFFFFF;
-      --accent-tertiary: #4F46E5;
       --accent-tertiary-text: #4338CA;
       --status-positive: #059669;
       --status-positive-text: #047857;
-      --status-warning: #E11D48;
       --status-warning-text: #BE123C;
       --focus-ring: #0F766E;
       --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04);
@@ -46,19 +42,15 @@
       --text-secondary: #9A9895;
       --border-color: #292A30;
       --border-control: #6E707A;
-      --accent-primary: #0D9488;
       --accent-primary-text: #2DD4BF;
       --btn-primary-bg: #14B8A6;
       --btn-primary-text: #0D0E11;
-      --accent-secondary: #D97706;
       --accent-secondary-text: #F59E0B;
       --btn-amber-bg: #F59E0B;
       --btn-amber-text: #0D0E11;
-      --accent-tertiary: #4F46E5;
       --accent-tertiary-text: #818CF8;
       --status-positive: #059669;
       --status-positive-text: #34D399;
-      --status-warning: #E11D48;
       --status-warning-text: #FB7185;
       --focus-ring: #2DD4BF;
       --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
@@ -68,18 +60,6 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-    }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
     }
 
     .skip-link {
@@ -114,7 +94,7 @@
       transition: background-color 0.18s ease, color 0.18s ease;
     }
 
-    .mono, table td, .metric-value, input[type="number"], select.mono-select {
+    table td, input[type="number"], select.mono-select {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
@@ -404,14 +384,6 @@
       font-weight: 600;
       letter-spacing: -0.01em;
       color: var(--text-primary);
-    }
-
-    .section-subtitle {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-secondary);
     }
 
     /* Form Controls */
@@ -1046,8 +1018,8 @@
     <!-- Primary Two-Tab Workspace Selector -->
     <nav class="workspace-tabs" aria-label="Main Dashboard Navigation">
       <div style="display:flex;gap:8px;flex-wrap:wrap;" role="tablist" aria-label="Main Dashboard Mode" onkeydown="handleTablistKeydown(event)">
-        <button type="button" id="main-tab-btn-planner" class="workspace-tab-btn active" role="tab" aria-selected="true" aria-controls="main-view-planner" tabindex="0" onclick="switchMainWorkspaceTab('main-view-planner', this)">Dive Planner</button>
-        <button type="button" id="main-tab-btn-tools" class="workspace-tab-btn" role="tab" aria-selected="false" aria-controls="main-view-tools" tabindex="-1" onclick="switchMainWorkspaceTab('main-view-tools', this)">Diver Tools</button>
+        <button type="button" id="main-tab-btn-planner" class="workspace-tab-btn active" role="tab" aria-selected="true" aria-controls="main-view-planner" tabindex="0" onclick="switchMainWorkspaceTab('main-view-planner')">Dive Planner</button>
+        <button type="button" id="main-tab-btn-tools" class="workspace-tab-btn" role="tab" aria-selected="false" aria-controls="main-view-tools" tabindex="-1" onclick="switchMainWorkspaceTab('main-view-tools')">Diver Tools</button>
       </div>
     </nav>
 
@@ -1701,61 +1673,36 @@
   <!-- Embedded Empirical Benchmark Data & Complete Client-Side ZH-L16C + GF Engine -->
   <script>
     const BENCHMARK_DATA = {"profiles":[{"profile_id":"SYNTH-OC-TRIMIX-200FT","title":"Open Circuit Normoxic/Hypoxic Trimix 200 fsw for 25 min (GF 30/85)","description":"","plan":{"config":{"dive_mode":"OC","include_bailout":true,"zhl16c_comp1_variant":"1b","gf_low":30,"gf_high":85,"o2_narcotic":true,"depth_units":"feet","volume_units":"cuft","pressure_units":"psi","setpoint_units":"ATA","elevation_ft":0,"water_type":"salt","stop_size":10,"last_oc_stop":10,"last_ccr_stop":10,"min_stop_time_sec":60,"descent_rate":60,"ascent_rate":30,"deco_ascent_rate":30,"surface_ascent_rate":10,"bottom_rmv":0.75,"deco_rmv":0.6,"ccr_setpoint_bottom":1.2,"ccr_setpoint_deco":1.3,"segments":[{"depth":200,"time_min":25,"gas_name":"Tx 18/45"}],"oc_gases":[{"name":"Tx 18/45","f_o2":0.18,"f_he":0.45,"role":"bottom","max_po2":1.4,"switch_depth":220,"cylinder_preset":"2xLP108","start_pressure_psi":2640,"enabled":true},{"name":"EAN50","f_o2":0.5,"f_he":0.0,"role":"deco","max_po2":1.6,"switch_depth":70,"cylinder_preset":"AL80","start_pressure_psi":3000,"enabled":true},{"name":"O2 100%","f_o2":1.0,"f_he":0.0,"role":"deco","max_po2":1.6,"switch_depth":20,"cylinder_preset":"AL40","start_pressure_psi":3000,"enabled":true}],"ccr_diluent":null,"bailout_gases":[]},"auto_selected_best_gas":null,"primary_plan":{"schedule_mode":"OC","zhl16c_comp1_variant":"1b","gf_low":30,"gf_high":85,"o2_narcotic":true,"depth_units":"feet","volume_units":"cuft","setpoint_units":"ATA","elevation_ft":0,"surface_pressure_bar":1.0132,"surface_pressure_ata":1.0,"summary":{"max_depth":200.0,"total_runtime_min":74.33,"total_runtime_mmss":"74:20","total_deco_min":46.0,"total_deco_mmss":"46:00","first_stop_depth":100,"is_deco_dive":true,"max_po2_ata":1.61,"max_end":95.2,"max_density_g_l":5.65,"final_cns_pct":49.2,"final_otu":97.0,"surfacing_leading_compartment":"9","surfacing_gf_pct":84.0},"steps":[{"phase":"DESCENT","start_depth":0.0,"depth":200.0,"duration_min":3.33,"duration_mmss":"03:20","runtime_min":3.33,"runtime_mmss":"03:20","gas_name":"Tx 18/45","f_o2_eff":0.18,"f_he_eff":0.45,"f_n2_eff":0.37,"po2_ata":1.27,"ead":76.1,"end":95.2,"density_g_l":5.65,"ceiling_depth":20.2,"gf_target":30.0,"leading_compartment":"1b","cns_pct":0.7,"otu":1.8,"gas_volume_used":10.1},{"phase":"BOTTOM","start_depth":200.0,"depth":200.0,"duration_min":21.67,"duration_mmss":"21:40","runtime_min":25.0,"runtime_mmss":"25:00","gas_name":"Tx 18/45","f_o2_eff":0.18,"f_he_eff":0.45,"f_n2_eff":0.37,"po2_ata":1.27,"ead":76.1,"end":95.2,"density_g_l":5.65,"ceiling_depth":108.3,"gf_target":30.0,"leading_compartment":"2","cns_pct":12.2,"otu":32.9,"gas_volume_used":114.7},{"phase":"ASCENT_TO_DECO","start_depth":200.0,"depth":100,"duration_min":3.33,"duration_mmss":"03:20","runtime_min":28.33,"runtime_mmss":"28:20","gas_name":"Tx 18/45","f_o2_eff":0.18,"f_he_eff":0.45,"f_n2_eff":0.37,"po2_ata":0.73,"ead":29.3,"end":40.2,"density_g_l":3.23,"ceiling_depth":98.8,"gf_target":30.0,"leading_compartment":"3","cns_pct":13.3,"otu":36.2,"gas_volume_used":13.9},{"phase":"DECO_STOP","start_depth":100,"depth":100,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":29.33,"runtime_mmss":"29:20","gas_name":"Tx 18/45","f_o2_eff":0.18,"f_he_eff":0.45,"f_n2_eff":0.37,"po2_ata":0.73,"ead":29.3,"end":40.2,"density_g_l":3.23,"ceiling_depth":93.9,"gf_target":30.0,"leading_compartment":"3","cns_pct":13.5,"otu":36.7,"gas_volume_used":2.4},{"phase":"DECO_ASCENT","start_depth":100,"depth":90,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":29.67,"runtime_mmss":"29:40","gas_name":"Tx 18/45","f_o2_eff":0.18,"f_he_eff":0.45,"f_n2_eff":0.37,"po2_ata":0.67,"ead":24.6,"end":34.7,"density_g_l":2.98,"ceiling_depth":88.0,"gf_target":35.5,"leading_compartment":"3","cns_pct":13.5,"otu":36.9,"gas_volume_used":0.8},{"phase":"DECO_STOP","start_depth":90,"depth":90,"duration_min":2.0,"duration_mmss":"02:00","runtime_min":31.67,"runtime_mmss":"31:40","gas_name":"Tx 18/45","f_o2_eff":0.18,"f_he_eff":0.45,"f_n2_eff":0.37,"po2_ata":0.67,"ead":24.6,"end":34.7,"density_g_l":2.98,"ceiling_depth":81.7,"gf_target":35.5,"leading_compartment":"4","cns_pct":13.9,"otu":37.7,"gas_volume_used":4.5},{"phase":"DECO_ASCENT","start_depth":90,"depth":80,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":32.0,"runtime_mmss":"32:00","gas_name":"Tx 18/45","f_o2_eff":0.18,"f_he_eff":0.45,"f_n2_eff":0.37,"po2_ata":0.62,"ead":19.9,"end":29.2,"density_g_l":2.74,"ceiling_depth":77.4,"gf_target":41.0,"leading_compartment":"4","cns_pct":13.9,"otu":37.8,"gas_volume_used":0.7},{"phase":"DECO_STOP","start_depth":80,"depth":80,"duration_min":2.0,"duration_mmss":"02:00","runtime_min":34.0,"runtime_mmss":"34:00","gas_name":"Tx 18/45","f_o2_eff":0.18,"f_he_eff":0.45,"f_n2_eff":0.37,"po2_ata":0.62,"ead":19.9,"end":29.2,"density_g_l":2.74,"ceiling_depth":71.8,"gf_target":41.0,"leading_compartment":"4","cns_pct":14.2,"otu":38.4,"gas_volume_used":4.1},{"phase":"DECO_ASCENT","start_depth":80,"depth":70,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":34.33,"runtime_mmss":"34:20","gas_name":"Tx 18/45","f_o2_eff":0.18,"f_he_eff":0.45,"f_n2_eff":0.37,"po2_ata":0.56,"ead":15.2,"end":23.7,"density_g_l":2.5,"ceiling_depth":67.7,"gf_target":46.5,"leading_compartment":"4","cns_pct":14.3,"otu":38.5,"gas_volume_used":0.7},{"phase":"DECO_STOP","start_depth":70,"depth":70,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":35.33,"runtime_mmss":"35:20","gas_name":"EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.56,"ead":32.2,"end":70.0,"density_g_l":4.18,"ceiling_depth":62.0,"gf_target":46.5,"leading_compartment":"5","cns_pct":15.6,"otu":40.4,"gas_volume_used":1.9},{"phase":"DECO_ASCENT","start_depth":70,"depth":60,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":35.67,"runtime_mmss":"35:40","gas_name":"EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.41,"ead":25.9,"end":60.0,"density_g_l":3.78,"ceiling_depth":58.2,"gf_target":52.0,"leading_compartment":"5","cns_pct":15.9,"otu":41.0,"gas_volume_used":0.6},{"phase":"DECO_STOP","start_depth":60,"depth":60,"duration_min":2.0,"duration_mmss":"02:00","runtime_min":37.67,"runtime_mmss":"37:40","gas_name":"EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.41,"ead":25.9,"end":60.0,"density_g_l":3.78,"ceiling_depth":50.8,"gf_target":52.0,"leading_compartment":"5","cns_pct":17.2,"otu":44.2,"gas_volume_used":3.4},{"phase":"DECO_ASCENT","start_depth":60,"depth":50,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":38.0,"runtime_mmss":"38:00","gas_name":"EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.26,"ead":19.5,"end":50.0,"density_g_l":3.37,"ceiling_depth":47.4,"gf_target":57.5,"leading_compartment":"5","cns_pct":17.4,"otu":44.8,"gas_volume_used":0.5},{"phase":"DECO_STOP","start_depth":50,"depth":50,"duration_min":2.0,"duration_mmss":"02:00","runtime_min":40.0,"runtime_mmss":"40:00","gas_name":"EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.26,"ead":19.5,"end":50.0,"density_g_l":3.37,"ceiling_depth":42.0,"gf_target":57.5,"leading_compartment":"6","cns_pct":18.5,"otu":47.6,"gas_volume_used":3.0},{"phase":"DECO_ASCENT","start_depth":50,"depth":40,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":40.33,"runtime_mmss":"40:20","gas_name":"EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.11,"ead":13.2,"end":40.0,"density_g_l":2.96,"ceiling_depth":39.5,"gf_target":63.0,"leading_compartment":"6","cns_pct":18.6,"otu":48.0,"gas_volume_used":0.5},{"phase":"DECO_STOP","start_depth":40,"depth":40,"duration_min":4.0,"duration_mmss":"04:00","runtime_min":44.33,"runtime_mmss":"44:20","gas_name":"EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.11,"ead":13.2,"end":40.0,"density_g_l":2.96,"ceiling_depth":31.5,"gf_target":63.0,"leading_compartment":"6","cns_pct":20.3,"otu":52.7,"gas_volume_used":5.3},{"phase":"DECO_ASCENT","start_depth":40,"depth":30,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":44.67,"runtime_mmss":"44:40","gas_name":"EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":0.95,"ead":6.9,"end":30.0,"density_g_l":2.56,"ceiling_depth":29.2,"gf_target":68.5,"leading_compartment":"6","cns_pct":20.4,"otu":53.1,"gas_volume_used":0.4},{"phase":"DECO_STOP","start_depth":30,"depth":30,"duration_min":6.0,"duration_mmss":"06:00","runtime_min":50.67,"runtime_mmss":"50:40","gas_name":"EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":0.95,"ead":6.9,"end":30.0,"density_g_l":2.56,"ceiling_depth":21.6,"gf_target":68.5,"leading_compartment":"7","cns_pct":22.3,"otu":58.6,"gas_volume_used":6.9},{"phase":"DECO_ASCENT","start_depth":30,"depth":20,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":51.0,"runtime_mmss":"51:00","gas_name":"EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":0.8,"ead":0.5,"end":20.0,"density_g_l":2.15,"ceiling_depth":19.9,"gf_target":74.0,"leading_compartment":"7","cns_pct":22.4,"otu":58.9,"gas_volume_used":0.4},{"phase":"DECO_STOP","start_depth":20,"depth":20,"duration_min":8.0,"duration_mmss":"08:00","runtime_min":59.0,"runtime_mmss":"59:00","gas_name":"O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.61,"ead":0.0,"end":20.0,"density_g_l":2.3,"ceiling_depth":11.3,"gf_target":74.0,"leading_compartment":"8","cns_pct":40.7,"otu":74.4,"gas_volume_used":7.7},{"phase":"DECO_ASCENT","start_depth":20,"depth":10,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":59.33,"runtime_mmss":"59:20","gas_name":"O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.3,"ead":0.0,"end":10.0,"density_g_l":1.86,"ceiling_depth":9.9,"gf_target":79.5,"leading_compartment":"8","cns_pct":41.0,"otu":74.9,"gas_volume_used":0.3},{"phase":"DECO_STOP","start_depth":10,"depth":10,"duration_min":14.0,"duration_mmss":"14:00","runtime_min":73.33,"runtime_mmss":"73:20","gas_name":"O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.3,"ead":0.0,"end":10.0,"density_g_l":1.86,"ceiling_depth":1.2,"gf_target":79.5,"leading_compartment":"9","cns_pct":48.8,"otu":95.7,"gas_volume_used":10.9},{"phase":"SURFACE_ASCENT","start_depth":10,"depth":0.0,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":74.33,"runtime_mmss":"74:20","gas_name":"O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.0,"ead":0.0,"end":0.0,"density_g_l":1.43,"ceiling_depth":0.0,"gf_target":85.0,"leading_compartment":"9","cns_pct":49.2,"otu":97.0,"gas_volume_used":0.7}],"profile_points":[{"time_min":0.0,"depth":0.0,"ceiling_depth":0.0,"po2_ata":0.18,"density_g_l":0.8,"gas_name":"Tx 18/45","leading_compartment":"16"},{"time_min":3.333,"depth":200.0,"ceiling_depth":20.17,"po2_ata":1.271,"density_g_l":5.65,"gas_name":"Tx 18/45","leading_compartment":"1b"},{"time_min":25.0,"depth":200.0,"ceiling_depth":108.26,"po2_ata":1.271,"density_g_l":5.65,"gas_name":"Tx 18/45","leading_compartment":"2"},{"time_min":28.333,"depth":100,"ceiling_depth":98.83,"po2_ata":0.725,"density_g_l":3.23,"gas_name":"Tx 18/45","leading_compartment":"3"},{"time_min":29.333,"depth":100,"ceiling_depth":93.95,"po2_ata":0.725,"density_g_l":3.23,"gas_name":"Tx 18/45","leading_compartment":"3"},{"time_min":29.667,"depth":90,"ceiling_depth":87.97,"po2_ata":0.671,"density_g_l":2.98,"gas_name":"Tx 18/45","leading_compartment":"3"},{"time_min":31.667,"depth":90,"ceiling_depth":81.73,"po2_ata":0.671,"density_g_l":2.98,"gas_name":"Tx 18/45","leading_compartment":"4"},{"time_min":32.0,"depth":80,"ceiling_depth":77.44,"po2_ata":0.616,"density_g_l":2.74,"gas_name":"Tx 18/45","leading_compartment":"4"},{"time_min":34.0,"depth":80,"ceiling_depth":71.75,"po2_ata":0.616,"density_g_l":2.74,"gas_name":"Tx 18/45","leading_compartment":"4"},{"time_min":34.333,"depth":70,"ceiling_depth":67.73,"po2_ata":0.562,"density_g_l":2.5,"gas_name":"Tx 18/45","leading_compartment":"4"},{"time_min":35.333,"depth":70,"ceiling_depth":61.99,"po2_ata":1.561,"density_g_l":4.18,"gas_name":"EAN50","leading_compartment":"5"},{"time_min":35.667,"depth":60,"ceiling_depth":58.17,"po2_ata":1.409,"density_g_l":3.78,"gas_name":"EAN50","leading_compartment":"5"},{"time_min":37.667,"depth":60,"ceiling_depth":50.82,"po2_ata":1.409,"density_g_l":3.78,"gas_name":"EAN50","leading_compartment":"5"},{"time_min":38.0,"depth":50,"ceiling_depth":47.38,"po2_ata":1.258,"density_g_l":3.37,"gas_name":"EAN50","leading_compartment":"5"},{"time_min":40.0,"depth":50,"ceiling_depth":42.05,"po2_ata":1.258,"density_g_l":3.37,"gas_name":"EAN50","leading_compartment":"6"},{"time_min":40.333,"depth":40,"ceiling_depth":39.47,"po2_ata":1.106,"density_g_l":2.96,"gas_name":"EAN50","leading_compartment":"6"},{"time_min":44.333,"depth":40,"ceiling_depth":31.49,"po2_ata":1.106,"density_g_l":2.96,"gas_name":"EAN50","leading_compartment":"6"},{"time_min":44.667,"depth":30,"ceiling_depth":29.18,"po2_ata":0.955,"density_g_l":2.56,"gas_name":"EAN50","leading_compartment":"6"},{"time_min":50.667,"depth":30,"ceiling_depth":21.64,"po2_ata":0.955,"density_g_l":2.56,"gas_name":"EAN50","leading_compartment":"7"},{"time_min":51.0,"depth":20,"ceiling_depth":19.9,"po2_ata":0.803,"density_g_l":2.15,"gas_name":"EAN50","leading_compartment":"7"},{"time_min":59.0,"depth":20,"ceiling_depth":11.28,"po2_ata":1.606,"density_g_l":2.3,"gas_name":"O2 100%","leading_compartment":"8"},{"time_min":59.333,"depth":10,"ceiling_depth":9.88,"po2_ata":1.303,"density_g_l":1.86,"gas_name":"O2 100%","leading_compartment":"8"},{"time_min":73.333,"depth":10,"ceiling_depth":1.24,"po2_ata":1.303,"density_g_l":1.86,"gas_name":"O2 100%","leading_compartment":"9"},{"time_min":74.333,"depth":0.0,"ceiling_depth":0.0,"po2_ata":1.0,"density_g_l":1.43,"gas_name":"O2 100%","leading_compartment":"9"}],"bottom_turn_tissues":[{"compartment":"1b","p_n2_bar":2.5461,"p_he_bar":3.1906,"p_total_bar":5.7366},{"compartment":"2","p_n2_bar":2.3676,"p_he_bar":3.1764,"p_total_bar":5.5441},{"compartment":"3","p_n2_bar":2.0997,"p_he_bar":3.0896,"p_total_bar":5.1893},{"compartment":"4","p_n2_bar":1.8318,"p_he_bar":2.8808,"p_total_bar":4.7126},{"compartment":"5","p_n2_bar":1.5854,"p_he_bar":2.5447,"p_total_bar":4.1301},{"compartment":"6","p_n2_bar":1.3881,"p_he_bar":2.1565,"p_total_bar":3.5446},{"compartment":"7","p_n2_bar":1.227,"p_he_bar":1.7497,"p_total_bar":2.9767},{"compartment":"8","p_n2_bar":1.1009,"p_he_bar":1.3694,"p_total_bar":2.4703},{"compartment":"9","p_n2_bar":1.0055,"p_he_bar":1.0438,"p_total_bar":2.0494},{"compartment":"10","p_n2_bar":0.9445,"p_he_bar":0.8171,"p_total_bar":1.7616},{"compartment":"11","p_n2_bar":0.9038,"p_he_bar":0.658,"p_total_bar":1.5619},{"compartment":"12","p_n2_bar":0.8717,"p_he_bar":0.5276,"p_total_bar":1.3992},{"compartment":"13","p_n2_bar":0.8462,"p_he_bar":0.4214,"p_total_bar":1.2676},{"compartment":"14","p_n2_bar":0.8259,"p_he_bar":0.3345,"p_total_bar":1.1604},{"compartment":"15","p_n2_bar":0.8099,"p_he_bar":0.2651,"p_total_bar":1.075},{"compartment":"16","p_n2_bar":0.7973,"p_he_bar":0.2098,"p_total_bar":1.0072}],"final_compartments":[{"compartment":"1b","t_half_n2_min":5.0,"t_half_he_min":1.88,"p_n2_bar":0.0431,"p_he_bar":0.0,"p_total_bar":0.0431,"m0_raw_bar":2.9861,"m0_gf_high_bar":2.6902,"surface_gf_pct":0.0,"pct_of_m0_raw":1.4,"ceiling_depth":0.0},{"compartment":"2","t_half_n2_min":8.0,"t_half_he_min":3.02,"p_n2_bar":0.1659,"p_he_bar":0.0002,"p_total_bar":0.166,"m0_raw_bar":2.5562,"m0_gf_high_bar":2.3247,"surface_gf_pct":0.0,"pct_of_m0_raw":6.5,"ceiling_depth":0.0},{"compartment":"3","t_half_n2_min":12.5,"t_half_he_min":4.72,"p_n2_bar":0.3823,"p_he_bar":0.006,"p_total_bar":0.3883,"m0_raw_bar":2.2719,"m0_gf_high_bar":2.0831,"surface_gf_pct":0.0,"pct_of_m0_raw":17.1,"ceiling_depth":0.0},{"compartment":"4","t_half_n2_min":18.5,"t_half_he_min":6.99,"p_n2_bar":0.6032,"p_he_bar":0.0426,"p_total_bar":0.6458,"m0_raw_bar":2.0768,"m0_gf_high_bar":1.9173,"surface_gf_pct":0.0,"pct_of_m0_raw":31.1,"ceiling_depth":0.0},{"compartment":"5","t_half_n2_min":27.0,"t_half_he_min":10.21,"p_n2_bar":0.7777,"p_he_bar":0.1474,"p_total_bar":0.9251,"m0_raw_bar":1.9285,"m0_gf_high_bar":1.7912,"surface_gf_pct":0.0,"pct_of_m0_raw":48.0,"ceiling_depth":0.0},{"compartment":"6","t_half_n2_min":38.3,"t_half_he_min":14.48,"p_n2_bar":0.8768,"p_he_bar":0.3037,"p_total_bar":1.1805,"m0_raw_bar":1.8048,"m0_gf_high_bar":1.686,"surface_gf_pct":21.1,"pct_of_m0_raw":65.4,"ceiling_depth":0.0},{"compartment":"7","t_half_n2_min":54.3,"t_half_he_min":20.53,"p_n2_bar":0.919,"p_he_bar":0.4643,"p_total_bar":1.3833,"m0_raw_bar":1.7227,"m0_gf_high_bar":1.6163,"surface_gf_pct":52.2,"pct_of_m0_raw":80.3,"ceiling_depth":0.0},{"compartment":"8","t_half_n2_min":77.0,"t_half_he_min":29.11,"p_n2_bar":0.9216,"p_he_bar":0.5705,"p_total_bar":1.4921,"m0_raw_bar":1.6506,"m0_gf_high_bar":1.555,"surface_gf_pct":75.1,"pct_of_m0_raw":90.4,"ceiling_depth":0.0},{"compartment":"9","t_half_n2_min":109.0,"t_half_he_min":41.2,"p_n2_bar":0.903,"p_he_bar":0.5979,"p_total_bar":1.5009,"m0_raw_bar":1.5937,"m0_gf_high_bar":1.5066,"surface_gf_pct":84.0,"pct_of_m0_raw":94.2,"ceiling_depth":0.0},{"compartment":"10","t_half_n2_min":146.0,"t_half_he_min":55.19,"p_n2_bar":0.8807,"p_he_bar":0.5689,"p_total_bar":1.4497,"m0_raw_bar":1.5441,"m0_gf_high_bar":1.4645,"surface_gf_pct":82.2,"pct_of_m0_raw":93.9,"ceiling_depth":0.0},{"compartment":"11","t_half_n2_min":187.0,"t_half_he_min":70.69,"p_n2_bar":0.8612,"p_he_bar":0.5199,"p_total_bar":1.3811,"m0_raw_bar":1.5078,"m0_gf_high_bar":1.4337,"surface_gf_pct":74.4,"pct_of_m0_raw":91.6,"ceiling_depth":0.0},{"compartment":"12","t_half_n2_min":239.0,"t_half_he_min":90.34,"p_n2_bar":0.8429,"p_he_bar":0.4598,"p_total_bar":1.3027,"m0_raw_bar":1.4726,"m0_gf_high_bar":1.4037,"surface_gf_pct":63.0,"pct_of_m0_raw":88.5,"ceiling_depth":0.0},{"compartment":"13","t_half_n2_min":305.0,"t_half_he_min":115.29,"p_n2_bar":0.8267,"p_he_bar":0.3964,"p_total_bar":1.223,"m0_raw_bar":1.4418,"m0_gf_high_bar":1.3775,"surface_gf_pct":48.9,"pct_of_m0_raw":84.8,"ceiling_depth":0.0},{"compartment":"14","t_half_n2_min":390.0,"t_half_he_min":147.42,"p_n2_bar":0.8125,"p_he_bar":0.3343,"p_total_bar":1.1468,"m0_raw_bar":1.4097,"m0_gf_high_bar":1.3502,"surface_gf_pct":33.7,"pct_of_m0_raw":81.3,"ceiling_depth":0.0},{"compartment":"15","t_half_n2_min":498.0,"t_half_he_min":188.24,"p_n2_bar":0.8006,"p_he_bar":0.2777,"p_total_bar":1.0783,"m0_raw_bar":1.3836,"m0_gf_high_bar":1.328,"surface_gf_pct":17.6,"pct_of_m0_raw":77.9,"ceiling_depth":0.0},{"compartment":"16","t_half_n2_min":635.0,"t_half_he_min":240.03,"p_n2_bar":0.7908,"p_he_bar":0.228,"p_total_bar":1.0188,"m0_raw_bar":1.3543,"m0_gf_high_bar":1.3032,"surface_gf_pct":1.6,"pct_of_m0_raw":75.2,"ceiling_depth":0.0}],"cylinder_logistics":[{"gas_name":"Tx 18/45","role":"bottom","cylinder_preset":"2xLP108","start_pressure_psi":2640,"end_pressure_psi":784.0,"turn_pressure_thirds_psi":1760.0,"volume_available":216.0,"volume_consumed":151.8,"volume_units":"cuft","percent_consumed":70.3,"status":"EXCEEDS_RULE_OF_THIRDS"},{"gas_name":"EAN50","role":"deco","cylinder_preset":"AL80","start_pressure_psi":3000,"end_pressure_psi":2116.0,"turn_pressure_thirds_psi":2000.0,"volume_available":77.4,"volume_consumed":22.8,"volume_units":"cuft","percent_consumed":29.5,"status":"OK"},{"gas_name":"O2 100%","role":"deco","cylinder_preset":"AL40","start_pressure_psi":3000,"end_pressure_psi":1527.0,"turn_pressure_thirds_psi":2000.0,"volume_available":40.0,"volume_consumed":19.6,"volume_units":"cuft","percent_consumed":49.1,"status":"OK"}],"warnings":["GAS_DENSITY_ALERT: 5.65 g/L at 200 feet on Tx 18/45.","GAS_RESERVE_WARNING: Tx 18/45 consumes 70.3% of cylinder (2xLP108), exceeding Rule of Thirds (66.7%)."]},"bailout_plan":null,"safety_notice":"SAFETY \u0026 VERIFICATION NOTICE: Theoretical mathematical estimate only (not a certified dive computer or life-support system). You MUST independently verify all outputs, confirm any dive plan or gas blend with a certified dive professional, instructor, or gas blender, and physically analyze every cylinder (O2/He) before diving. Provided \"AS IS\" under Apache License 2.0 (see LICENSE, NOTICE, legal/terms.md); you assume all risk."},"what_if":[{"scenario":"GF 20/80 (All Gases)","gf_low":20.0,"gf_high":80.0,"first_stop_depth":110,"total_deco_min":50.33,"total_runtime_min":78.33,"final_cns_pct":52.6,"final_otu":101.9},{"scenario":"GF 30/70 (All Gases)","gf_low":30.0,"gf_high":70.0,"first_stop_depth":100,"total_deco_min":55.0,"total_runtime_min":83.33,"final_cns_pct":56.9,"final_otu":109.1},{"scenario":"GF 30/85 (All Gases)","gf_low":30.0,"gf_high":85.0,"first_stop_depth":100,"total_deco_min":46.0,"total_runtime_min":74.33,"final_cns_pct":49.2,"final_otu":97.0},{"scenario":"GF 40/85 (All Gases)","gf_low":40.0,"gf_high":85.0,"first_stop_depth":90,"total_deco_min":44.67,"total_runtime_min":73.33,"final_cns_pct":49.1,"final_otu":96.5},{"scenario":"Lost Deco Gas: EAN50","gf_low":30,"gf_high":85,"first_stop_depth":100,"total_deco_min":77.0,"total_runtime_min":105.33,"final_cns_pct":49.3,"final_otu":88.4},{"scenario":"Lost Deco Gas: O2 100%","gf_low":30,"gf_high":85,"first_stop_depth":100,"total_deco_min":55.0,"total_runtime_min":83.33,"final_cns_pct":28.1,"final_otu":73.9}]},{"profile_id":"SYNTH-CCR-BAILOUT-250FT","title":"CCR Constant Setpoint 250 fsw for 30 min with Full OC Bailout Schedule","description":"","plan":{"config":{"dive_mode":"CCR","include_bailout":true,"zhl16c_comp1_variant":"1b","gf_low":30,"gf_high":85,"o2_narcotic":true,"depth_units":"feet","volume_units":"cuft","pressure_units":"psi","setpoint_units":"ATA","elevation_ft":0,"water_type":"salt","stop_size":10,"last_oc_stop":10,"last_ccr_stop":10,"min_stop_time_sec":60,"descent_rate":60,"ascent_rate":30,"deco_ascent_rate":30,"surface_ascent_rate":10,"bottom_rmv":0.75,"deco_rmv":0.6,"ccr_setpoint_bottom":1.2,"ccr_setpoint_deco":1.3,"segments":[{"depth":250,"time_min":30}],"oc_gases":[],"ccr_diluent":{"name":"Diluent Tx 13/54","f_o2":0.13,"f_he":0.54,"role":"diluent","max_po2":1.4,"switch_depth":null,"cylinder_preset":"AL80","start_pressure_psi":3000.0,"enabled":true},"bailout_gases":[{"name":"Bailout Tx 13/54","f_o2":0.13,"f_he":0.54,"role":"bailout","max_po2":1.4,"switch_depth":250,"cylinder_preset":"AL80","start_pressure_psi":3000,"enabled":true},{"name":"Bailout EAN32","f_o2":0.32,"f_he":0.0,"role":"bailout","max_po2":1.6,"switch_depth":130,"cylinder_preset":"AL80","start_pressure_psi":3000,"enabled":true},{"name":"Bailout EAN50","f_o2":0.5,"f_he":0.0,"role":"bailout","max_po2":1.6,"switch_depth":70,"cylinder_preset":"AL80","start_pressure_psi":3000,"enabled":true},{"name":"Bailout O2 100%","f_o2":1.0,"f_he":0.0,"role":"bailout","max_po2":1.6,"switch_depth":20,"cylinder_preset":"AL40","start_pressure_psi":3000,"enabled":true}]},"auto_selected_best_gas":null,"primary_plan":{"schedule_mode":"CCR","zhl16c_comp1_variant":"1b","gf_low":30,"gf_high":85,"o2_narcotic":true,"depth_units":"feet","volume_units":"cuft","setpoint_units":"ATA","elevation_ft":0,"surface_pressure_bar":1.0132,"surface_pressure_ata":1.0,"summary":{"max_depth":250.0,"total_runtime_min":134.0,"total_runtime_mmss":"134:00","total_deco_min":100.33,"total_deco_mmss":"100:20","first_stop_depth":140,"is_deco_dive":true,"max_po2_ata":1.3,"max_end":98.9,"max_density_g_l":6.03,"final_cns_pct":71.7,"final_otu":192.7,"surfacing_leading_compartment":"12","surfacing_gf_pct":84.0},"steps":[{"phase":"DESCENT","start_depth":0.0,"depth":250.0,"duration_min":4.17,"duration_mmss":"04:10","runtime_min":4.17,"runtime_mmss":"04:10","gas_name":"Diluent Tx 13/54 (SP 1.20)","f_o2_eff":0.14,"f_he_eff":0.534,"f_n2_eff":0.326,"po2_ata":1.2,"ead":83.9,"end":98.9,"density_g_l":6.03,"ceiling_depth":40.0,"gf_target":30.0,"leading_compartment":"1b","cns_pct":1.7,"otu":4.8,"gas_volume_used":0.0},{"phase":"BOTTOM","start_depth":250.0,"depth":250.0,"duration_min":25.83,"duration_mmss":"25:50","runtime_min":30.0,"runtime_mmss":"30:00","gas_name":"Diluent Tx 13/54 (SP 1.20)","f_o2_eff":0.14,"f_he_eff":0.534,"f_n2_eff":0.326,"po2_ata":1.2,"ead":83.9,"end":98.9,"density_g_l":6.03,"ceiling_depth":153.6,"gf_target":30.0,"leading_compartment":"3","cns_pct":14.0,"otu":39.0,"gas_volume_used":0.0},{"phase":"ASCENT_TO_DECO","start_depth":250.0,"depth":140,"duration_min":3.67,"duration_mmss":"03:40","runtime_min":33.67,"runtime_mmss":"33:40","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.248,"f_he_eff":0.467,"f_n2_eff":0.285,"po2_ata":1.3,"ead":29.5,"end":59.2,"density_g_l":4.16,"ceiling_depth":139.2,"gf_target":30.0,"leading_compartment":"3","cns_pct":16.0,"otu":44.5,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":140,"depth":140,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":34.67,"runtime_mmss":"34:40","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.248,"f_he_eff":0.467,"f_n2_eff":0.285,"po2_ata":1.3,"ead":29.5,"end":59.2,"density_g_l":4.16,"ceiling_depth":133.9,"gf_target":30.0,"leading_compartment":"4","cns_pct":16.6,"otu":45.9,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":140,"depth":130,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":35.0,"runtime_mmss":"35:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.263,"f_he_eff":0.457,"f_n2_eff":0.279,"po2_ata":1.3,"ead":24.7,"end":55.5,"density_g_l":3.99,"ceiling_depth":129.1,"gf_target":33.9,"leading_compartment":"4","cns_pct":16.8,"otu":46.4,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":130,"depth":130,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":36.0,"runtime_mmss":"36:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.263,"f_he_eff":0.457,"f_n2_eff":0.279,"po2_ata":1.3,"ead":24.7,"end":55.5,"density_g_l":3.99,"ceiling_depth":124.1,"gf_target":33.9,"leading_compartment":"4","cns_pct":17.3,"otu":47.9,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":130,"depth":120,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":36.33,"runtime_mmss":"36:20","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.28,"f_he_eff":0.447,"f_n2_eff":0.273,"po2_ata":1.3,"ead":19.9,"end":51.7,"density_g_l":3.81,"ceiling_depth":119.5,"gf_target":37.9,"leading_compartment":"4","cns_pct":17.5,"otu":48.4,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":120,"depth":120,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":37.33,"runtime_mmss":"37:20","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.28,"f_he_eff":0.447,"f_n2_eff":0.273,"po2_ata":1.3,"ead":19.9,"end":51.7,"density_g_l":3.81,"ceiling_depth":114.4,"gf_target":37.9,"leading_compartment":"4","cns_pct":18.1,"otu":49.9,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":120,"depth":110,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":37.67,"runtime_mmss":"37:40","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.3,"f_he_eff":0.434,"f_n2_eff":0.266,"po2_ata":1.3,"ead":15.1,"end":47.9,"density_g_l":3.63,"ceiling_depth":110.0,"gf_target":41.8,"leading_compartment":"4","cns_pct":18.3,"otu":50.4,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":110,"depth":110,"duration_min":2.0,"duration_mmss":"02:00","runtime_min":39.67,"runtime_mmss":"39:40","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.3,"f_he_eff":0.434,"f_n2_eff":0.266,"po2_ata":1.3,"ead":15.1,"end":47.9,"density_g_l":3.63,"ceiling_depth":101.6,"gf_target":41.8,"leading_compartment":"5","cns_pct":19.4,"otu":53.3,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":110,"depth":100,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":40.0,"runtime_mmss":"40:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.323,"f_he_eff":0.42,"f_n2_eff":0.257,"po2_ata":1.3,"ead":10.3,"end":44.1,"density_g_l":3.46,"ceiling_depth":98.2,"gf_target":45.7,"leading_compartment":"5","cns_pct":19.6,"otu":53.8,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":100,"depth":100,"duration_min":2.0,"duration_mmss":"02:00","runtime_min":42.0,"runtime_mmss":"42:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.323,"f_he_eff":0.42,"f_n2_eff":0.257,"po2_ata":1.3,"ead":10.3,"end":44.1,"density_g_l":3.46,"ceiling_depth":91.7,"gf_target":45.7,"leading_compartment":"5","cns_pct":20.7,"otu":56.8,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":100,"depth":90,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":42.33,"runtime_mmss":"42:20","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.349,"f_he_eff":0.404,"f_n2_eff":0.247,"po2_ata":1.3,"ead":5.5,"end":40.3,"density_g_l":3.28,"ceiling_depth":88.5,"gf_target":49.6,"leading_compartment":"5","cns_pct":20.9,"otu":57.3,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":90,"depth":90,"duration_min":2.0,"duration_mmss":"02:00","runtime_min":44.33,"runtime_mmss":"44:20","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.349,"f_he_eff":0.404,"f_n2_eff":0.247,"po2_ata":1.3,"ead":5.5,"end":40.3,"density_g_l":3.28,"ceiling_depth":82.1,"gf_target":49.6,"leading_compartment":"5","cns_pct":22.0,"otu":60.2,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":90,"depth":80,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":44.67,"runtime_mmss":"44:40","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.38,"f_he_eff":0.385,"f_n2_eff":0.235,"po2_ata":1.3,"ead":0.7,"end":36.5,"density_g_l":3.1,"ceiling_depth":79.5,"gf_target":53.6,"leading_compartment":"6","cns_pct":22.2,"otu":60.7,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":80,"depth":80,"duration_min":4.0,"duration_mmss":"04:00","runtime_min":48.67,"runtime_mmss":"48:40","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.38,"f_he_eff":0.385,"f_n2_eff":0.235,"po2_ata":1.3,"ead":0.7,"end":36.5,"density_g_l":3.1,"ceiling_depth":70.8,"gf_target":53.6,"leading_compartment":"6","cns_pct":24.4,"otu":66.7,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":80,"depth":70,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":49.0,"runtime_mmss":"49:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.417,"f_he_eff":0.362,"f_n2_eff":0.221,"po2_ata":1.3,"ead":0.0,"end":32.7,"density_g_l":2.92,"ceiling_depth":68.5,"gf_target":57.5,"leading_compartment":"6","cns_pct":24.6,"otu":67.2,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":70,"depth":70,"duration_min":3.0,"duration_mmss":"03:00","runtime_min":52.0,"runtime_mmss":"52:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.417,"f_he_eff":0.362,"f_n2_eff":0.221,"po2_ata":1.3,"ead":0.0,"end":32.7,"density_g_l":2.92,"ceiling_depth":62.1,"gf_target":57.5,"leading_compartment":"6","cns_pct":26.2,"otu":71.6,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":70,"depth":60,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":52.33,"runtime_mmss":"52:20","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.461,"f_he_eff":0.334,"f_n2_eff":0.204,"po2_ata":1.3,"ead":0.0,"end":28.9,"density_g_l":2.75,"ceiling_depth":59.9,"gf_target":61.4,"leading_compartment":"6","cns_pct":26.4,"otu":72.1,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":60,"depth":60,"duration_min":6.0,"duration_mmss":"06:00","runtime_min":58.33,"runtime_mmss":"58:20","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.461,"f_he_eff":0.334,"f_n2_eff":0.204,"po2_ata":1.3,"ead":0.0,"end":28.9,"density_g_l":2.75,"ceiling_depth":50.8,"gf_target":61.4,"leading_compartment":"7","cns_pct":29.7,"otu":81.0,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":60,"depth":50,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":58.67,"runtime_mmss":"58:40","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.517,"f_he_eff":0.3,"f_n2_eff":0.183,"po2_ata":1.3,"ead":0.0,"end":25.1,"density_g_l":2.57,"ceiling_depth":49.1,"gf_target":65.4,"leading_compartment":"7","cns_pct":29.9,"otu":81.5,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":50,"depth":50,"duration_min":6.0,"duration_mmss":"06:00","runtime_min":64.67,"runtime_mmss":"64:40","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.517,"f_he_eff":0.3,"f_n2_eff":0.183,"po2_ata":1.3,"ead":0.0,"end":25.1,"density_g_l":2.57,"ceiling_depth":40.9,"gf_target":65.4,"leading_compartment":"8","cns_pct":33.3,"otu":90.3,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":50,"depth":40,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":65.0,"runtime_mmss":"65:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.588,"f_he_eff":0.256,"f_n2_eff":0.156,"po2_ata":1.3,"ead":0.0,"end":21.3,"density_g_l":2.39,"ceiling_depth":39.5,"gf_target":69.3,"leading_compartment":"8","cns_pct":33.4,"otu":90.8,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":40,"depth":40,"duration_min":9.0,"duration_mmss":"09:00","runtime_min":74.0,"runtime_mmss":"74:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.588,"f_he_eff":0.256,"f_n2_eff":0.156,"po2_ata":1.3,"ead":0.0,"end":21.3,"density_g_l":2.39,"ceiling_depth":31.1,"gf_target":69.3,"leading_compartment":"8","cns_pct":38.4,"otu":104.1,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":40,"depth":30,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":74.33,"runtime_mmss":"74:20","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.681,"f_he_eff":0.198,"f_n2_eff":0.121,"po2_ata":1.3,"ead":0.0,"end":17.5,"density_g_l":2.21,"ceiling_depth":29.8,"gf_target":73.2,"leading_compartment":"8","cns_pct":38.6,"otu":104.6,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":30,"depth":30,"duration_min":12.0,"duration_mmss":"12:00","runtime_min":86.33,"runtime_mmss":"86:20","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.681,"f_he_eff":0.198,"f_n2_eff":0.121,"po2_ata":1.3,"ead":0.0,"end":17.5,"density_g_l":2.21,"ceiling_depth":20.8,"gf_target":73.2,"leading_compartment":"9","cns_pct":45.3,"otu":122.4,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":30,"depth":20,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":86.67,"runtime_mmss":"86:40","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.809,"f_he_eff":0.118,"f_n2_eff":0.072,"po2_ata":1.3,"ead":0.0,"end":13.7,"density_g_l":2.04,"ceiling_depth":19.8,"gf_target":77.1,"leading_compartment":"9","cns_pct":45.5,"otu":122.9,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":20,"depth":20,"duration_min":18.0,"duration_mmss":"18:00","runtime_min":104.67,"runtime_mmss":"104:40","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.809,"f_he_eff":0.118,"f_n2_eff":0.072,"po2_ata":1.3,"ead":0.0,"end":13.7,"density_g_l":2.04,"ceiling_depth":10.5,"gf_target":77.1,"leading_compartment":"10","cns_pct":55.5,"otu":149.5,"gas_volume_used":0.0},{"phase":"DECO_ASCENT","start_depth":20,"depth":10,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":105.0,"runtime_mmss":"105:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.998,"f_he_eff":0.001,"f_n2_eff":0.001,"po2_ata":1.3,"ead":0.0,"end":9.9,"density_g_l":1.86,"ceiling_depth":9.6,"gf_target":81.1,"leading_compartment":"10","cns_pct":55.7,"otu":150.0,"gas_volume_used":0.0},{"phase":"DECO_STOP","start_depth":10,"depth":10,"duration_min":28.0,"duration_mmss":"28:00","runtime_min":133.0,"runtime_mmss":"133:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":0.998,"f_he_eff":0.001,"f_n2_eff":0.001,"po2_ata":1.3,"ead":0.0,"end":9.9,"density_g_l":1.86,"ceiling_depth":0.6,"gf_target":81.1,"leading_compartment":"12","cns_pct":71.2,"otu":191.4,"gas_volume_used":0.0},{"phase":"SURFACE_ASCENT","start_depth":10,"depth":0.0,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":134.0,"runtime_mmss":"134:00","gas_name":"Diluent Tx 13/54 (SP 1.30)","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.0,"ead":0.0,"end":0.0,"density_g_l":1.43,"ceiling_depth":0.0,"gf_target":85.0,"leading_compartment":"12","cns_pct":71.7,"otu":192.7,"gas_volume_used":0.0}],"profile_points":[{"time_min":0.0,"depth":0.0,"ceiling_depth":0.0,"po2_ata":1.0,"density_g_l":1.43,"gas_name":"Diluent Tx 13/54 (SP 1.20)","leading_compartment":"16"},{"time_min":4.167,"depth":250.0,"ceiling_depth":40.03,"po2_ata":1.2,"density_g_l":6.03,"gas_name":"Diluent Tx 13/54 (SP 1.20)","leading_compartment":"1b"},{"time_min":30.0,"depth":250.0,"ceiling_depth":153.64,"po2_ata":1.2,"density_g_l":6.03,"gas_name":"Diluent Tx 13/54 (SP 1.20)","leading_compartment":"3"},{"time_min":33.667,"depth":140,"ceiling_depth":139.19,"po2_ata":1.3,"density_g_l":4.16,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"3"},{"time_min":34.667,"depth":140,"ceiling_depth":133.91,"po2_ata":1.3,"density_g_l":4.16,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"4"},{"time_min":35.0,"depth":130,"ceiling_depth":129.13,"po2_ata":1.3,"density_g_l":3.99,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"4"},{"time_min":36.0,"depth":130,"ceiling_depth":124.09,"po2_ata":1.3,"density_g_l":3.99,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"4"},{"time_min":36.333,"depth":120,"ceiling_depth":119.47,"po2_ata":1.3,"density_g_l":3.81,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"4"},{"time_min":37.333,"depth":120,"ceiling_depth":114.43,"po2_ata":1.3,"density_g_l":3.81,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"4"},{"time_min":37.667,"depth":110,"ceiling_depth":109.97,"po2_ata":1.3,"density_g_l":3.63,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"4"},{"time_min":39.667,"depth":110,"ceiling_depth":101.57,"po2_ata":1.3,"density_g_l":3.63,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"5"},{"time_min":40.0,"depth":100,"ceiling_depth":98.22,"po2_ata":1.3,"density_g_l":3.46,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"5"},{"time_min":42.0,"depth":100,"ceiling_depth":91.73,"po2_ata":1.3,"density_g_l":3.46,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"5"},{"time_min":42.333,"depth":90,"ceiling_depth":88.53,"po2_ata":1.3,"density_g_l":3.28,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"5"},{"time_min":44.333,"depth":90,"ceiling_depth":82.12,"po2_ata":1.3,"density_g_l":3.28,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"5"},{"time_min":44.667,"depth":80,"ceiling_depth":79.46,"po2_ata":1.3,"density_g_l":3.1,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"6"},{"time_min":48.667,"depth":80,"ceiling_depth":70.78,"po2_ata":1.3,"density_g_l":3.1,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"6"},{"time_min":49.0,"depth":70,"ceiling_depth":68.46,"po2_ata":1.3,"density_g_l":2.92,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"6"},{"time_min":52.0,"depth":70,"ceiling_depth":62.09,"po2_ata":1.3,"density_g_l":2.92,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"6"},{"time_min":52.333,"depth":60,"ceiling_depth":59.85,"po2_ata":1.3,"density_g_l":2.75,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"6"},{"time_min":58.333,"depth":60,"ceiling_depth":50.85,"po2_ata":1.3,"density_g_l":2.75,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"7"},{"time_min":58.667,"depth":50,"ceiling_depth":49.13,"po2_ata":1.3,"density_g_l":2.57,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"7"},{"time_min":64.667,"depth":50,"ceiling_depth":40.87,"po2_ata":1.3,"density_g_l":2.57,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"8"},{"time_min":65.0,"depth":40,"ceiling_depth":39.52,"po2_ata":1.3,"density_g_l":2.39,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"8"},{"time_min":74.0,"depth":40,"ceiling_depth":31.07,"po2_ata":1.3,"density_g_l":2.39,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"8"},{"time_min":74.333,"depth":30,"ceiling_depth":29.79,"po2_ata":1.3,"density_g_l":2.21,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"8"},{"time_min":86.333,"depth":30,"ceiling_depth":20.83,"po2_ata":1.3,"density_g_l":2.21,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"9"},{"time_min":86.667,"depth":20,"ceiling_depth":19.8,"po2_ata":1.3,"density_g_l":2.04,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"9"},{"time_min":104.667,"depth":20,"ceiling_depth":10.49,"po2_ata":1.3,"density_g_l":2.04,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"10"},{"time_min":105.0,"depth":10,"ceiling_depth":9.64,"po2_ata":1.3,"density_g_l":1.86,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"10"},{"time_min":133.0,"depth":10,"ceiling_depth":0.65,"po2_ata":1.3,"density_g_l":1.86,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"12"},{"time_min":134.0,"depth":0.0,"ceiling_depth":0.0,"po2_ata":1.0,"density_g_l":1.43,"gas_name":"Diluent Tx 13/54 (SP 1.30)","leading_compartment":"12"}],"bottom_turn_tissues":[{"compartment":"1b","p_n2_bar":2.7633,"p_he_bar":4.5996,"p_total_bar":7.3629},{"compartment":"2","p_n2_bar":2.6152,"p_he_bar":4.5919,"p_total_bar":7.2071},{"compartment":"3","p_n2_bar":2.3541,"p_he_bar":4.5223,"p_total_bar":6.8765},{"compartment":"4","p_n2_bar":2.0664,"p_he_bar":4.309,"p_total_bar":6.3754},{"compartment":"5","p_n2_bar":1.7852,"p_he_bar":3.9062,"p_total_bar":5.6914},{"compartment":"6","p_n2_bar":1.5509,"p_he_bar":3.389,"p_total_bar":4.9398},{"compartment":"7","p_n2_bar":1.3545,"p_he_bar":2.8061,"p_total_bar":4.1605},{"compartment":"8","p_n2_bar":1.1977,"p_he_bar":2.2326,"p_total_bar":3.4304},{"compartment":"9","p_n2_bar":1.0777,"p_he_bar":1.7234,"p_total_bar":2.8011},{"compartment":"10","p_n2_bar":1.0001,"p_he_bar":1.36,"p_total_bar":2.3601},{"compartment":"11","p_n2_bar":0.9482,"p_he_bar":1.1013,"p_total_bar":2.0495},{"compartment":"12","p_n2_bar":0.907,"p_he_bar":0.8867,"p_total_bar":1.7937},{"compartment":"13","p_n2_bar":0.8742,"p_he_bar":0.7106,"p_total_bar":1.5849},{"compartment":"14","p_n2_bar":0.848,"p_he_bar":0.5658,"p_total_bar":1.4138},{"compartment":"15","p_n2_bar":0.8273,"p_he_bar":0.4493,"p_total_bar":1.2767},{"compartment":"16","p_n2_bar":0.8111,"p_he_bar":0.3562,"p_total_bar":1.1673}],"final_compartments":[{"compartment":"1b","t_half_n2_min":5.0,"t_half_he_min":1.88,"p_n2_bar":0.0019,"p_he_bar":0.0,"p_total_bar":0.0019,"m0_raw_bar":2.9874,"m0_gf_high_bar":2.6913,"surface_gf_pct":0.0,"pct_of_m0_raw":0.1,"ceiling_depth":0.0},{"compartment":"2","t_half_n2_min":8.0,"t_half_he_min":3.02,"p_n2_bar":0.011,"p_he_bar":0.0002,"p_total_bar":0.0112,"m0_raw_bar":2.5653,"m0_gf_high_bar":2.3325,"surface_gf_pct":0.0,"pct_of_m0_raw":0.4,"ceiling_depth":0.0},{"compartment":"3","t_half_n2_min":12.5,"t_half_he_min":4.72,"p_n2_bar":0.0446,"p_he_bar":0.0023,"p_total_bar":0.0469,"m0_raw_bar":2.288,"m0_gf_high_bar":2.0968,"surface_gf_pct":0.0,"pct_of_m0_raw":2.1,"ceiling_depth":0.0},{"compartment":"4","t_half_n2_min":18.5,"t_half_he_min":6.99,"p_n2_bar":0.123,"p_he_bar":0.0113,"p_total_bar":0.1344,"m0_raw_bar":2.0839,"m0_gf_high_bar":1.9233,"surface_gf_pct":0.0,"pct_of_m0_raw":6.4,"ceiling_depth":0.0},{"compartment":"5","t_half_n2_min":27.0,"t_half_he_min":10.21,"p_n2_bar":0.2538,"p_he_bar":0.0396,"p_total_bar":0.2934,"m0_raw_bar":1.9191,"m0_gf_high_bar":1.7832,"surface_gf_pct":0.0,"pct_of_m0_raw":15.3,"ceiling_depth":0.0},{"compartment":"6","t_half_n2_min":38.3,"t_half_he_min":14.48,"p_n2_bar":0.4,"p_he_bar":0.1079,"p_total_bar":0.5079,"m0_raw_bar":1.7874,"m0_gf_high_bar":1.6713,"surface_gf_pct":0.0,"pct_of_m0_raw":28.4,"ceiling_depth":0.0},{"compartment":"7","t_half_n2_min":54.3,"t_half_he_min":20.53,"p_n2_bar":0.5355,"p_he_bar":0.2389,"p_total_bar":0.7744,"m0_raw_bar":1.7133,"m0_gf_high_bar":1.6083,"surface_gf_pct":0.0,"pct_of_m0_raw":45.2,"ceiling_depth":0.0},{"compartment":"8","t_half_n2_min":77.0,"t_half_he_min":29.11,"p_n2_bar":0.6384,"p_he_bar":0.4149,"p_total_bar":1.0533,"m0_raw_bar":1.654,"m0_gf_high_bar":1.5579,"surface_gf_pct":6.3,"pct_of_m0_raw":63.7,"ceiling_depth":0.0},{"compartment":"9","t_half_n2_min":109.0,"t_half_he_min":41.2,"p_n2_bar":0.7044,"p_he_bar":0.5751,"p_total_bar":1.2794,"m0_raw_bar":1.6071,"m0_gf_high_bar":1.518,"surface_gf_pct":44.8,"pct_of_m0_raw":79.6,"ceiling_depth":0.0},{"compartment":"10","t_half_n2_min":146.0,"t_half_he_min":55.19,"p_n2_bar":0.7368,"p_he_bar":0.6571,"p_total_bar":1.3939,"m0_raw_bar":1.5634,"m0_gf_high_bar":1.4808,"surface_gf_pct":69.2,"pct_of_m0_raw":89.2,"ceiling_depth":0.0},{"compartment":"11","t_half_n2_min":187.0,"t_half_he_min":70.69,"p_n2_bar":0.7525,"p_he_bar":0.6789,"p_total_bar":1.4314,"m0_raw_bar":1.5316,"m0_gf_high_bar":1.4538,"surface_gf_pct":80.7,"pct_of_m0_raw":93.5,"ceiling_depth":0.0},{"compartment":"12","t_half_n2_min":239.0,"t_half_he_min":90.34,"p_n2_bar":0.7609,"p_he_bar":0.6617,"p_total_bar":1.4226,"m0_raw_bar":1.5008,"m0_gf_high_bar":1.4276,"surface_gf_pct":84.0,"pct_of_m0_raw":94.8,"ceiling_depth":0.0},{"compartment":"13","t_half_n2_min":305.0,"t_half_he_min":115.29,"p_n2_bar":0.7646,"p_he_bar":0.6161,"p_total_bar":1.3807,"m0_raw_bar":1.4755,"m0_gf_high_bar":1.4062,"surface_gf_pct":79.5,"pct_of_m0_raw":93.6,"ceiling_depth":0.0},{"compartment":"14","t_half_n2_min":390.0,"t_half_he_min":147.42,"p_n2_bar":0.7656,"p_he_bar":0.5525,"p_total_bar":1.3181,"m0_raw_bar":1.4479,"m0_gf_high_bar":1.3827,"surface_gf_pct":70.1,"pct_of_m0_raw":91.0,"ceiling_depth":0.0},{"compartment":"15","t_half_n2_min":498.0,"t_half_he_min":188.24,"p_n2_bar":0.7649,"p_he_bar":0.4816,"p_total_bar":1.2466,"m0_raw_bar":1.4239,"m0_gf_high_bar":1.3623,"surface_gf_pct":56.8,"pct_of_m0_raw":87.5,"ceiling_depth":0.0},{"compartment":"16","t_half_n2_min":635.0,"t_half_he_min":240.03,"p_n2_bar":0.7635,"p_he_bar":0.4107,"p_total_bar":1.1743,"m0_raw_bar":1.3949,"m0_gf_high_bar":1.3377,"surface_gf_pct":42.2,"pct_of_m0_raw":84.2,"ceiling_depth":0.0}],"cylinder_logistics":[{"gas_name":"Diluent Tx 13/54","role":"diluent","cylinder_preset":"AL80","start_pressure_psi":3000.0,"end_pressure_psi":3000.0,"turn_pressure_thirds_psi":2000.0,"volume_available":77.4,"volume_consumed":0.0,"volume_units":"cuft","percent_consumed":0.0,"status":"OK"}],"warnings":["GAS_DENSITY_ALERT: 6.03 g/L at 250 feet on Diluent Tx 13/54."]},"bailout_plan":{"schedule_mode":"BAILOUT","zhl16c_comp1_variant":"1b","gf_low":30,"gf_high":85,"o2_narcotic":true,"depth_units":"feet","volume_units":"cuft","setpoint_units":"ATA","elevation_ft":0,"surface_pressure_bar":1.0132,"surface_pressure_ata":1.0,"summary":{"max_depth":250.0,"total_runtime_min":120.0,"total_runtime_mmss":"120:00","total_deco_min":86.67,"total_deco_mmss":"86:40","first_stop_depth":150,"is_deco_dive":true,"max_po2_ata":1.61,"max_end":130.0,"max_density_g_l":6.46,"final_cns_pct":86.1,"final_otu":165.9,"surfacing_leading_compartment":"11","surfacing_gf_pct":84.5},"steps":[{"phase":"DESCENT","start_depth":0.0,"depth":250.0,"duration_min":4.17,"duration_mmss":"04:10","runtime_min":4.17,"runtime_mmss":"04:10","gas_name":"Diluent Tx 13/54 (SP 1.20)","f_o2_eff":0.14,"f_he_eff":0.534,"f_n2_eff":0.326,"po2_ata":1.2,"ead":83.9,"end":98.9,"density_g_l":6.03,"ceiling_depth":40.0,"gf_target":30.0,"leading_compartment":"1b","cns_pct":1.7,"otu":4.8,"gas_volume_used":0.0},{"phase":"BOTTOM","start_depth":250.0,"depth":250.0,"duration_min":25.83,"duration_mmss":"25:50","runtime_min":30.0,"runtime_mmss":"30:00","gas_name":"Diluent Tx 13/54 (SP 1.20)","f_o2_eff":0.14,"f_he_eff":0.534,"f_n2_eff":0.326,"po2_ata":1.2,"ead":83.9,"end":98.9,"density_g_l":6.03,"ceiling_depth":153.6,"gf_target":30.0,"leading_compartment":"3","cns_pct":14.0,"otu":39.0,"gas_volume_used":0.0},{"phase":"BAILOUT_SWITCH","start_depth":250.0,"depth":250.0,"duration_min":0.0,"duration_mmss":"00:00","runtime_min":30.0,"runtime_mmss":"30:00","gas_name":"Bailout Tx 13/54","f_o2_eff":0.13,"f_he_eff":0.54,"f_n2_eff":0.33,"po2_ata":1.11,"ead":0.0,"end":0.0,"density_g_l":0.0,"ceiling_depth":0.0,"gf_target":30.0,"leading_compartment":"1b","cns_pct":14.0,"otu":39.0,"gas_volume_used":0.0},{"phase":"ASCENT_TO_DECO","start_depth":250.0,"depth":150,"duration_min":3.33,"duration_mmss":"03:20","runtime_min":33.33,"runtime_mmss":"33:20","gas_name":"Bailout Tx 13/54","f_o2_eff":0.13,"f_he_eff":0.54,"f_n2_eff":0.33,"po2_ata":0.72,"ead":43.4,"end":51.2,"density_g_l":3.85,"ceiling_depth":145.3,"gf_target":30.0,"leading_compartment":"3","cns_pct":15.0,"otu":41.9,"gas_volume_used":17.7},{"phase":"DECO_STOP","start_depth":150,"depth":150,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":34.33,"runtime_mmss":"34:20","gas_name":"Bailout Tx 13/54","f_o2_eff":0.13,"f_he_eff":0.54,"f_n2_eff":0.33,"po2_ata":0.72,"ead":43.4,"end":51.2,"density_g_l":3.85,"ceiling_depth":139.8,"gf_target":30.0,"leading_compartment":"3","cns_pct":15.2,"otu":42.4,"gas_volume_used":3.3},{"phase":"DECO_ASCENT","start_depth":150,"depth":140,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":34.67,"runtime_mmss":"34:40","gas_name":"Bailout Tx 13/54","f_o2_eff":0.13,"f_he_eff":0.54,"f_n2_eff":0.33,"po2_ata":0.68,"ead":39.3,"end":46.6,"density_g_l":3.64,"ceiling_depth":135.6,"gf_target":33.7,"leading_compartment":"4","cns_pct":15.2,"otu":42.6,"gas_volume_used":1.1},{"phase":"DECO_STOP","start_depth":140,"depth":140,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":35.67,"runtime_mmss":"35:40","gas_name":"Bailout Tx 13/54","f_o2_eff":0.13,"f_he_eff":0.54,"f_n2_eff":0.33,"po2_ata":0.68,"ead":39.3,"end":46.6,"density_g_l":3.64,"ceiling_depth":132.0,"gf_target":33.7,"leading_compartment":"4","cns_pct":15.4,"otu":43.0,"gas_volume_used":3.1},{"phase":"DECO_ASCENT","start_depth":140,"depth":130,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":36.0,"runtime_mmss":"36:00","gas_name":"Bailout Tx 13/54","f_o2_eff":0.13,"f_he_eff":0.54,"f_n2_eff":0.33,"po2_ata":0.64,"ead":35.1,"end":42.0,"density_g_l":3.43,"ceiling_depth":127.9,"gf_target":37.3,"leading_compartment":"4","cns_pct":15.4,"otu":43.1,"gas_volume_used":1.0},{"phase":"DECO_STOP","start_depth":130,"depth":130,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":37.0,"runtime_mmss":"37:00","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.58,"ead":107.3,"end":130.0,"density_g_l":6.46,"ceiling_depth":119.0,"gf_target":37.3,"leading_compartment":"4","cns_pct":17.1,"otu":45.0,"gas_volume_used":3.0},{"phase":"DECO_ASCENT","start_depth":130,"depth":120,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":37.33,"runtime_mmss":"37:20","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.48,"ead":98.7,"end":120.0,"density_g_l":6.06,"ceiling_depth":113.6,"gf_target":41.0,"leading_compartment":"4","cns_pct":17.5,"otu":45.6,"gas_volume_used":1.0},{"phase":"DECO_ASCENT","start_depth":120,"depth":110,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":37.67,"runtime_mmss":"37:40","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.39,"ead":90.1,"end":110.0,"density_g_l":5.67,"ceiling_depth":108.4,"gf_target":44.7,"leading_compartment":"4","cns_pct":17.7,"otu":46.2,"gas_volume_used":0.9},{"phase":"DECO_STOP","start_depth":110,"depth":110,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":38.67,"runtime_mmss":"38:40","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.39,"ead":90.1,"end":110.0,"density_g_l":5.67,"ceiling_depth":101.6,"gf_target":44.7,"leading_compartment":"5","cns_pct":18.4,"otu":47.8,"gas_volume_used":2.6},{"phase":"DECO_ASCENT","start_depth":110,"depth":100,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":39.0,"runtime_mmss":"39:00","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.29,"ead":81.5,"end":100.0,"density_g_l":5.27,"ceiling_depth":97.8,"gf_target":48.3,"leading_compartment":"5","cns_pct":18.6,"otu":48.3,"gas_volume_used":0.8},{"phase":"DECO_STOP","start_depth":100,"depth":100,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":40.0,"runtime_mmss":"40:00","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.29,"ead":81.5,"end":100.0,"density_g_l":5.27,"ceiling_depth":92.9,"gf_target":48.3,"leading_compartment":"5","cns_pct":19.1,"otu":49.8,"gas_volume_used":2.4},{"phase":"DECO_ASCENT","start_depth":100,"depth":90,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":40.33,"runtime_mmss":"40:20","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.19,"ead":72.9,"end":90.0,"density_g_l":4.87,"ceiling_depth":89.3,"gf_target":52.0,"leading_compartment":"5","cns_pct":19.3,"otu":50.2,"gas_volume_used":0.8},{"phase":"DECO_STOP","start_depth":90,"depth":90,"duration_min":2.0,"duration_mmss":"02:00","runtime_min":42.33,"runtime_mmss":"42:20","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.19,"ead":72.9,"end":90.0,"density_g_l":4.87,"ceiling_depth":80.5,"gf_target":52.0,"leading_compartment":"5","cns_pct":20.2,"otu":52.9,"gas_volume_used":4.5},{"phase":"DECO_ASCENT","start_depth":90,"depth":80,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":42.67,"runtime_mmss":"42:40","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.1,"ead":64.3,"end":80.0,"density_g_l":4.48,"ceiling_depth":77.4,"gf_target":55.7,"leading_compartment":"6","cns_pct":20.4,"otu":53.3,"gas_volume_used":0.7},{"phase":"DECO_STOP","start_depth":80,"depth":80,"duration_min":2.0,"duration_mmss":"02:00","runtime_min":44.67,"runtime_mmss":"44:40","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.1,"ead":64.3,"end":80.0,"density_g_l":4.48,"ceiling_depth":71.8,"gf_target":55.7,"leading_compartment":"6","cns_pct":21.2,"otu":55.6,"gas_volume_used":4.1},{"phase":"DECO_ASCENT","start_depth":80,"depth":70,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":45.0,"runtime_mmss":"45:00","gas_name":"Bailout EAN32","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.0,"ead":55.7,"end":70.0,"density_g_l":4.08,"ceiling_depth":69.4,"gf_target":59.3,"leading_compartment":"6","cns_pct":21.3,"otu":56.0,"gas_volume_used":0.7},{"phase":"DECO_STOP","start_depth":70,"depth":70,"duration_min":3.0,"duration_mmss":"03:00","runtime_min":48.0,"runtime_mmss":"48:00","gas_name":"Bailout EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.56,"ead":32.2,"end":70.0,"density_g_l":4.18,"ceiling_depth":60.9,"gf_target":59.3,"leading_compartment":"6","cns_pct":25.3,"otu":61.6,"gas_volume_used":5.6},{"phase":"DECO_ASCENT","start_depth":70,"depth":60,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":48.33,"runtime_mmss":"48:20","gas_name":"Bailout EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.41,"ead":25.9,"end":60.0,"density_g_l":3.78,"ceiling_depth":58.7,"gf_target":63.0,"leading_compartment":"6","cns_pct":25.6,"otu":62.2,"gas_volume_used":0.6},{"phase":"DECO_STOP","start_depth":60,"depth":60,"duration_min":4.0,"duration_mmss":"04:00","runtime_min":52.33,"runtime_mmss":"52:20","gas_name":"Bailout EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.41,"ead":25.9,"end":60.0,"density_g_l":3.78,"ceiling_depth":50.2,"gf_target":63.0,"leading_compartment":"7","cns_pct":28.4,"otu":68.7,"gas_volume_used":6.8},{"phase":"DECO_ASCENT","start_depth":60,"depth":50,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":52.67,"runtime_mmss":"52:40","gas_name":"Bailout EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.26,"ead":19.5,"end":50.0,"density_g_l":3.37,"ceiling_depth":48.5,"gf_target":66.7,"leading_compartment":"7","cns_pct":28.5,"otu":69.2,"gas_volume_used":0.5},{"phase":"DECO_STOP","start_depth":50,"depth":50,"duration_min":5.0,"duration_mmss":"05:00","runtime_min":57.67,"runtime_mmss":"57:40","gas_name":"Bailout EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.26,"ead":19.5,"end":50.0,"density_g_l":3.37,"ceiling_depth":40.8,"gf_target":66.7,"leading_compartment":"7","cns_pct":31.1,"otu":76.3,"gas_volume_used":7.5},{"phase":"DECO_ASCENT","start_depth":50,"depth":40,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":58.0,"runtime_mmss":"58:00","gas_name":"Bailout EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.11,"ead":13.2,"end":40.0,"density_g_l":2.96,"ceiling_depth":39.3,"gf_target":70.3,"leading_compartment":"7","cns_pct":31.3,"otu":76.7,"gas_volume_used":0.5},{"phase":"DECO_STOP","start_depth":40,"depth":40,"duration_min":8.0,"duration_mmss":"08:00","runtime_min":66.0,"runtime_mmss":"66:00","gas_name":"Bailout EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":1.11,"ead":13.2,"end":40.0,"density_g_l":2.96,"ceiling_depth":30.4,"gf_target":70.3,"leading_compartment":"8","cns_pct":34.7,"otu":86.1,"gas_volume_used":10.6},{"phase":"DECO_ASCENT","start_depth":40,"depth":30,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":66.33,"runtime_mmss":"66:20","gas_name":"Bailout EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":0.95,"ead":6.9,"end":30.0,"density_g_l":2.56,"ceiling_depth":29.2,"gf_target":74.0,"leading_compartment":"8","cns_pct":34.8,"otu":86.5,"gas_volume_used":0.4},{"phase":"DECO_STOP","start_depth":30,"depth":30,"duration_min":11.0,"duration_mmss":"11:00","runtime_min":77.33,"runtime_mmss":"77:20","gas_name":"Bailout EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":0.95,"ead":6.9,"end":30.0,"density_g_l":2.56,"ceiling_depth":20.7,"gf_target":74.0,"leading_compartment":"8","cns_pct":38.1,"otu":96.6,"gas_volume_used":12.6},{"phase":"DECO_ASCENT","start_depth":30,"depth":20,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":77.67,"runtime_mmss":"77:40","gas_name":"Bailout EAN50","f_o2_eff":0.5,"f_he_eff":0.0,"f_n2_eff":0.5,"po2_ata":0.8,"ead":0.5,"end":20.0,"density_g_l":2.15,"ceiling_depth":19.7,"gf_target":77.7,"leading_compartment":"8","cns_pct":38.2,"otu":96.9,"gas_volume_used":0.4},{"phase":"DECO_STOP","start_depth":20,"depth":20,"duration_min":14.0,"duration_mmss":"14:00","runtime_min":91.67,"runtime_mmss":"91:40","gas_name":"Bailout O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.61,"ead":0.0,"end":20.0,"density_g_l":2.3,"ceiling_depth":10.8,"gf_target":77.7,"leading_compartment":"9","cns_pct":70.3,"otu":124.0,"gas_volume_used":13.5},{"phase":"DECO_ASCENT","start_depth":20,"depth":10,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":92.0,"runtime_mmss":"92:00","gas_name":"Bailout O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.3,"ead":0.0,"end":10.0,"density_g_l":1.86,"ceiling_depth":9.9,"gf_target":81.3,"leading_compartment":"9","cns_pct":70.6,"otu":124.6,"gas_volume_used":0.3},{"phase":"DECO_STOP","start_depth":10,"depth":10,"duration_min":27.0,"duration_mmss":"27:00","runtime_min":119.0,"runtime_mmss":"119:00","gas_name":"Bailout O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.3,"ead":0.0,"end":10.0,"density_g_l":1.86,"ceiling_depth":0.7,"gf_target":81.3,"leading_compartment":"11","cns_pct":85.7,"otu":164.7,"gas_volume_used":21.1},{"phase":"SURFACE_ASCENT","start_depth":10,"depth":0.0,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":120.0,"runtime_mmss":"120:00","gas_name":"Bailout O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.0,"ead":0.0,"end":0.0,"density_g_l":1.43,"ceiling_depth":0.0,"gf_target":85.0,"leading_compartment":"11","cns_pct":86.1,"otu":165.9,"gas_volume_used":0.7}],"profile_points":[{"time_min":0.0,"depth":0.0,"ceiling_depth":0.0,"po2_ata":1.0,"density_g_l":1.43,"gas_name":"Diluent Tx 13/54 (SP 1.20)","leading_compartment":"16"},{"time_min":4.167,"depth":250.0,"ceiling_depth":40.03,"po2_ata":1.2,"density_g_l":6.03,"gas_name":"Diluent Tx 13/54 (SP 1.20)","leading_compartment":"1b"},{"time_min":30.0,"depth":250.0,"ceiling_depth":153.64,"po2_ata":1.2,"density_g_l":6.03,"gas_name":"Diluent Tx 13/54 (SP 1.20)","leading_compartment":"3"},{"time_min":33.333,"depth":150,"ceiling_depth":145.26,"po2_ata":0.721,"density_g_l":3.85,"gas_name":"Bailout Tx 13/54","leading_compartment":"3"},{"time_min":34.333,"depth":150,"ceiling_depth":139.75,"po2_ata":0.721,"density_g_l":3.85,"gas_name":"Bailout Tx 13/54","leading_compartment":"3"},{"time_min":34.667,"depth":140,"ceiling_depth":135.59,"po2_ata":0.682,"density_g_l":3.64,"gas_name":"Bailout Tx 13/54","leading_compartment":"4"},{"time_min":35.667,"depth":140,"ceiling_depth":132.01,"po2_ata":0.682,"density_g_l":3.64,"gas_name":"Bailout Tx 13/54","leading_compartment":"4"},{"time_min":36.0,"depth":130,"ceiling_depth":127.95,"po2_ata":0.642,"density_g_l":3.43,"gas_name":"Bailout Tx 13/54","leading_compartment":"4"},{"time_min":37.0,"depth":130,"ceiling_depth":119.03,"po2_ata":1.581,"density_g_l":6.46,"gas_name":"Bailout EAN32","leading_compartment":"4"},{"time_min":37.333,"depth":120,"ceiling_depth":113.62,"po2_ata":1.484,"density_g_l":6.06,"gas_name":"Bailout EAN32","leading_compartment":"4"},{"time_min":37.667,"depth":110,"ceiling_depth":108.36,"po2_ata":1.387,"density_g_l":5.67,"gas_name":"Bailout EAN32","leading_compartment":"4"},{"time_min":38.667,"depth":110,"ceiling_depth":101.61,"po2_ata":1.387,"density_g_l":5.67,"gas_name":"Bailout EAN32","leading_compartment":"5"},{"time_min":39.0,"depth":100,"ceiling_depth":97.83,"po2_ata":1.29,"density_g_l":5.27,"gas_name":"Bailout EAN32","leading_compartment":"5"},{"time_min":40.0,"depth":100,"ceiling_depth":92.88,"po2_ata":1.29,"density_g_l":5.27,"gas_name":"Bailout EAN32","leading_compartment":"5"},{"time_min":40.333,"depth":90,"ceiling_depth":89.34,"po2_ata":1.193,"density_g_l":4.87,"gas_name":"Bailout EAN32","leading_compartment":"5"},{"time_min":42.333,"depth":90,"ceiling_depth":80.49,"po2_ata":1.193,"density_g_l":4.87,"gas_name":"Bailout EAN32","leading_compartment":"5"},{"time_min":42.667,"depth":80,"ceiling_depth":77.43,"po2_ata":1.096,"density_g_l":4.48,"gas_name":"Bailout EAN32","leading_compartment":"6"},{"time_min":44.667,"depth":80,"ceiling_depth":71.76,"po2_ata":1.096,"density_g_l":4.48,"gas_name":"Bailout EAN32","leading_compartment":"6"},{"time_min":45.0,"depth":70,"ceiling_depth":69.38,"po2_ata":0.999,"density_g_l":4.08,"gas_name":"Bailout EAN32","leading_compartment":"6"},{"time_min":48.0,"depth":70,"ceiling_depth":60.9,"po2_ata":1.561,"density_g_l":4.18,"gas_name":"Bailout EAN50","leading_compartment":"6"},{"time_min":48.333,"depth":60,"ceiling_depth":58.65,"po2_ata":1.409,"density_g_l":3.78,"gas_name":"Bailout EAN50","leading_compartment":"6"},{"time_min":52.333,"depth":60,"ceiling_depth":50.16,"po2_ata":1.409,"density_g_l":3.78,"gas_name":"Bailout EAN50","leading_compartment":"7"},{"time_min":52.667,"depth":50,"ceiling_depth":48.49,"po2_ata":1.258,"density_g_l":3.37,"gas_name":"Bailout EAN50","leading_compartment":"7"},{"time_min":57.667,"depth":50,"ceiling_depth":40.79,"po2_ata":1.258,"density_g_l":3.37,"gas_name":"Bailout EAN50","leading_compartment":"7"},{"time_min":58.0,"depth":40,"ceiling_depth":39.27,"po2_ata":1.106,"density_g_l":2.96,"gas_name":"Bailout EAN50","leading_compartment":"7"},{"time_min":66.0,"depth":40,"ceiling_depth":30.39,"po2_ata":1.106,"density_g_l":2.96,"gas_name":"Bailout EAN50","leading_compartment":"8"},{"time_min":66.333,"depth":30,"ceiling_depth":29.25,"po2_ata":0.955,"density_g_l":2.56,"gas_name":"Bailout EAN50","leading_compartment":"8"},{"time_min":77.333,"depth":30,"ceiling_depth":20.68,"po2_ata":0.955,"density_g_l":2.56,"gas_name":"Bailout EAN50","leading_compartment":"8"},{"time_min":77.667,"depth":20,"ceiling_depth":19.65,"po2_ata":0.803,"density_g_l":2.15,"gas_name":"Bailout EAN50","leading_compartment":"8"},{"time_min":91.667,"depth":20,"ceiling_depth":10.8,"po2_ata":1.606,"density_g_l":2.3,"gas_name":"Bailout O2 100%","leading_compartment":"9"},{"time_min":92.0,"depth":10,"ceiling_depth":9.93,"po2_ata":1.303,"density_g_l":1.86,"gas_name":"Bailout O2 100%","leading_compartment":"9"},{"time_min":119.0,"depth":10,"ceiling_depth":0.73,"po2_ata":1.303,"density_g_l":1.86,"gas_name":"Bailout O2 100%","leading_compartment":"11"},{"time_min":120.0,"depth":0.0,"ceiling_depth":0.0,"po2_ata":1.0,"density_g_l":1.43,"gas_name":"Bailout O2 100%","leading_compartment":"11"}],"bottom_turn_tissues":[{"compartment":"1b","p_n2_bar":2.7633,"p_he_bar":4.5996,"p_total_bar":7.3629},{"compartment":"2","p_n2_bar":2.6152,"p_he_bar":4.5919,"p_total_bar":7.2071},{"compartment":"3","p_n2_bar":2.3541,"p_he_bar":4.5223,"p_total_bar":6.8765},{"compartment":"4","p_n2_bar":2.0664,"p_he_bar":4.309,"p_total_bar":6.3754},{"compartment":"5","p_n2_bar":1.7852,"p_he_bar":3.9062,"p_total_bar":5.6914},{"compartment":"6","p_n2_bar":1.5509,"p_he_bar":3.389,"p_total_bar":4.9398},{"compartment":"7","p_n2_bar":1.3545,"p_he_bar":2.8061,"p_total_bar":4.1605},{"compartment":"8","p_n2_bar":1.1977,"p_he_bar":2.2326,"p_total_bar":3.4304},{"compartment":"9","p_n2_bar":1.0777,"p_he_bar":1.7234,"p_total_bar":2.8011},{"compartment":"10","p_n2_bar":1.0001,"p_he_bar":1.36,"p_total_bar":2.3601},{"compartment":"11","p_n2_bar":0.9482,"p_he_bar":1.1013,"p_total_bar":2.0495},{"compartment":"12","p_n2_bar":0.907,"p_he_bar":0.8867,"p_total_bar":1.7937},{"compartment":"13","p_n2_bar":0.8742,"p_he_bar":0.7106,"p_total_bar":1.5849},{"compartment":"14","p_n2_bar":0.848,"p_he_bar":0.5658,"p_total_bar":1.4138},{"compartment":"15","p_n2_bar":0.8273,"p_he_bar":0.4493,"p_total_bar":1.2767},{"compartment":"16","p_n2_bar":0.8111,"p_he_bar":0.3562,"p_total_bar":1.1673}],"final_compartments":[{"compartment":"1b","t_half_n2_min":5.0,"t_half_he_min":1.88,"p_n2_bar":0.0028,"p_he_bar":0.0,"p_total_bar":0.0028,"m0_raw_bar":2.9861,"m0_gf_high_bar":2.6902,"surface_gf_pct":0.0,"pct_of_m0_raw":0.1,"ceiling_depth":0.0},{"compartment":"2","t_half_n2_min":8.0,"t_half_he_min":3.02,"p_n2_bar":0.0282,"p_he_bar":0.0,"p_total_bar":0.0282,"m0_raw_bar":2.5555,"m0_gf_high_bar":2.3242,"surface_gf_pct":0.0,"pct_of_m0_raw":1.1,"ceiling_depth":0.0},{"compartment":"3","t_half_n2_min":12.5,"t_half_he_min":4.72,"p_n2_bar":0.122,"p_he_bar":0.0,"p_total_bar":0.122,"m0_raw_bar":2.2649,"m0_gf_high_bar":2.0771,"surface_gf_pct":0.0,"pct_of_m0_raw":5.4,"ceiling_depth":0.0},{"compartment":"4","t_half_n2_min":18.5,"t_half_he_min":6.99,"p_n2_bar":0.2906,"p_he_bar":0.0009,"p_total_bar":0.2916,"m0_raw_bar":2.0523,"m0_gf_high_bar":1.8965,"surface_gf_pct":0.0,"pct_of_m0_raw":14.2,"ceiling_depth":0.0},{"compartment":"5","t_half_n2_min":27.0,"t_half_he_min":10.21,"p_n2_bar":0.502,"p_he_bar":0.0124,"p_total_bar":0.5145,"m0_raw_bar":1.8762,"m0_gf_high_bar":1.7468,"surface_gf_pct":0.0,"pct_of_m0_raw":27.4,"ceiling_depth":0.0},{"compartment":"6","t_half_n2_min":38.3,"t_half_he_min":14.48,"p_n2_bar":0.6851,"p_he_bar":0.0607,"p_total_bar":0.7458,"m0_raw_bar":1.737,"m0_gf_high_bar":1.6284,"surface_gf_pct":0.0,"pct_of_m0_raw":42.9,"ceiling_depth":0.0},{"compartment":"7","t_half_n2_min":54.3,"t_half_he_min":20.53,"p_n2_bar":0.8162,"p_he_bar":0.1708,"p_total_bar":0.987,"m0_raw_bar":1.6664,"m0_gf_high_bar":1.5684,"surface_gf_pct":0.0,"pct_of_m0_raw":59.2,"ceiling_depth":0.0},{"compartment":"8","t_half_n2_min":77.0,"t_half_he_min":29.11,"p_n2_bar":0.8867,"p_he_bar":0.323,"p_total_bar":1.2097,"m0_raw_bar":1.6163,"m0_gf_high_bar":1.5258,"surface_gf_pct":32.6,"pct_of_m0_raw":74.8,"ceiling_depth":0.0},{"compartment":"9","t_half_n2_min":109.0,"t_half_he_min":41.2,"p_n2_bar":0.9088,"p_he_bar":0.4585,"p_total_bar":1.3673,"m0_raw_bar":1.5772,"m0_gf_high_bar":1.4926,"surface_gf_pct":62.8,"pct_of_m0_raw":86.7,"ceiling_depth":0.0},{"compartment":"10","t_half_n2_min":146.0,"t_half_he_min":55.19,"p_n2_bar":0.9038,"p_he_bar":0.5252,"p_total_bar":1.429,"m0_raw_bar":1.538,"m0_gf_high_bar":1.4593,"surface_gf_pct":79.2,"pct_of_m0_raw":92.9,"ceiling_depth":0.0},{"compartment":"11","t_half_n2_min":187.0,"t_half_he_min":70.69,"p_n2_bar":0.8905,"p_he_bar":0.541,"p_total_bar":1.4315,"m0_raw_bar":1.5082,"m0_gf_high_bar":1.434,"surface_gf_pct":84.5,"pct_of_m0_raw":94.9,"ceiling_depth":0.0},{"compartment":"12","t_half_n2_min":239.0,"t_half_he_min":90.34,"p_n2_bar":0.8736,"p_he_bar":0.525,"p_total_bar":1.3986,"m0_raw_bar":1.4782,"m0_gf_high_bar":1.4085,"surface_gf_pct":82.9,"pct_of_m0_raw":94.6,"ceiling_depth":0.0},{"compartment":"13","t_half_n2_min":305.0,"t_half_he_min":115.29,"p_n2_bar":0.8559,"p_he_bar":0.4865,"p_total_bar":1.3424,"m0_raw_bar":1.4524,"m0_gf_high_bar":1.3865,"surface_gf_pct":74.9,"pct_of_m0_raw":92.4,"ceiling_depth":0.0},{"compartment":"14","t_half_n2_min":390.0,"t_half_he_min":147.42,"p_n2_bar":0.8387,"p_he_bar":0.4345,"p_total_bar":1.2732,"m0_raw_bar":1.4246,"m0_gf_high_bar":1.3629,"surface_gf_pct":63.2,"pct_of_m0_raw":89.4,"ceiling_depth":0.0},{"compartment":"15","t_half_n2_min":498.0,"t_half_he_min":188.24,"p_n2_bar":0.8234,"p_he_bar":0.3773,"p_total_bar":1.2007,"m0_raw_bar":1.4013,"m0_gf_high_bar":1.3431,"surface_gf_pct":48.3,"pct_of_m0_raw":85.7,"ceiling_depth":0.0},{"compartment":"16","t_half_n2_min":635.0,"t_half_he_min":240.03,"p_n2_bar":0.8101,"p_he_bar":0.3207,"p_total_bar":1.1308,"m0_raw_bar":1.3736,"m0_gf_high_bar":1.3195,"surface_gf_pct":32.6,"pct_of_m0_raw":82.3,"ceiling_depth":0.0}],"cylinder_logistics":[{"gas_name":"Bailout Tx 13/54","role":"bailout","cylinder_preset":"AL80","start_pressure_psi":3000,"end_pressure_psi":1984.0,"turn_pressure_thirds_psi":2000.0,"volume_available":77.4,"volume_consumed":26.2,"volume_units":"cuft","percent_consumed":33.9,"status":"OK"},{"gas_name":"Bailout EAN32","role":"bailout","cylinder_preset":"AL80","start_pressure_psi":3000,"end_pressure_psi":2171.0,"turn_pressure_thirds_psi":2000.0,"volume_available":77.4,"volume_consumed":21.4,"volume_units":"cuft","percent_consumed":27.6,"status":"OK"},{"gas_name":"Bailout EAN50","role":"bailout","cylinder_preset":"AL80","start_pressure_psi":3000,"end_pressure_psi":1236.0,"turn_pressure_thirds_psi":2000.0,"volume_available":77.4,"volume_consumed":45.5,"volume_units":"cuft","percent_consumed":58.8,"status":"OK"},{"gas_name":"Bailout O2 100%","role":"bailout","cylinder_preset":"AL40","start_pressure_psi":3000,"end_pressure_psi":331.0,"turn_pressure_thirds_psi":2000.0,"volume_available":40.0,"volume_consumed":35.6,"volume_units":"cuft","percent_consumed":89.0,"status":"CRITICAL_LOW_RESERVE"}],"warnings":["GAS_DENSITY_ALERT: 6.03 g/L at 250 feet on Diluent Tx 13/54.","GAS_DENSITY_ALERT: 6.46 g/L at 130 feet on Bailout EAN32.","GAS_DENSITY_ALERT: 6.06 g/L at 120 feet on Bailout EAN32.","GAS_DENSITY_ALERT: 5.67 g/L at 110 feet on Bailout EAN32.","GAS_DENSITY_ALERT: 5.27 g/L at 100 feet on Bailout EAN32.","GAS_CRITICAL: Bailout O2 100% consumes 89.0% of cylinder (AL40)."]},"safety_notice":"SAFETY \u0026 VERIFICATION NOTICE: Theoretical mathematical estimate only (not a certified dive computer or life-support system). You MUST independently verify all outputs, confirm any dive plan or gas blend with a certified dive professional, instructor, or gas blender, and physically analyze every cylinder (O2/He) before diving. Provided \"AS IS\" under Apache License 2.0 (see LICENSE, NOTICE, legal/terms.md); you assume all risk."},"what_if":[{"scenario":"GF 20/80 (All Gases)","gf_low":20.0,"gf_high":80.0,"first_stop_depth":160,"total_deco_min":109.0,"total_runtime_min":142.0,"final_cns_pct":76.1,"final_otu":204.5},{"scenario":"GF 30/70 (All Gases)","gf_low":30.0,"gf_high":70.0,"first_stop_depth":140,"total_deco_min":118.33,"total_runtime_min":152.0,"final_cns_pct":81.7,"final_otu":219.3},{"scenario":"GF 30/85 (All Gases)","gf_low":30.0,"gf_high":85.0,"first_stop_depth":140,"total_deco_min":100.33,"total_runtime_min":134.0,"final_cns_pct":71.7,"final_otu":192.7},{"scenario":"GF 40/85 (All Gases)","gf_low":40.0,"gf_high":85.0,"first_stop_depth":130,"total_deco_min":97.0,"total_runtime_min":131.0,"final_cns_pct":70.0,"final_otu":188.2}]},{"profile_id":"SYNTH-ALTITUDE-METRIC-40M","title":"Altitude Metric Dive at 3500 ft Elevation to 40 msw for 20 min on EAN32 + O2","description":"","plan":{"config":{"dive_mode":"OC","include_bailout":true,"zhl16c_comp1_variant":"1","gf_low":35,"gf_high":80,"o2_narcotic":false,"depth_units":"meters","volume_units":"liters","pressure_units":"bar","setpoint_units":"BAR","elevation_ft":3500,"water_type":"fresh","stop_size":3,"last_oc_stop":3,"last_ccr_stop":3,"min_stop_time_sec":30,"descent_rate":18,"ascent_rate":9,"deco_ascent_rate":9,"surface_ascent_rate":3,"bottom_rmv":20.0,"deco_rmv":16.0,"ccr_setpoint_bottom":1.2,"ccr_setpoint_deco":1.3,"segments":[{"depth":40,"time_min":20,"gas_name":"32% Nitrox"}],"oc_gases":[{"name":"32% Nitrox","f_o2":0.32,"f_he":0.0,"role":"bottom","max_po2":1.4,"switch_depth":40,"cylinder_preset":"D12_232","start_pressure_psi":3365,"enabled":true},{"name":"O2 100%","f_o2":1.0,"f_he":0.0,"role":"deco","max_po2":1.6,"switch_depth":6,"cylinder_preset":"7L_232","start_pressure_psi":3365,"enabled":true}],"ccr_diluent":null,"bailout_gases":[]},"auto_selected_best_gas":null,"primary_plan":{"schedule_mode":"OC","zhl16c_comp1_variant":"1","gf_low":35,"gf_high":80,"o2_narcotic":false,"depth_units":"meters","volume_units":"liters","setpoint_units":"BAR","elevation_ft":3500,"surface_pressure_bar":0.8915,"surface_pressure_ata":0.8798,"summary":{"max_depth":40.0,"total_runtime_min":28.61,"total_runtime_mmss":"28:37","total_deco_min":5.5,"total_deco_mmss":"05:30","first_stop_depth":12,"is_deco_dive":true,"max_po2_ata":1.52,"max_end":33.2,"max_density_g_l":6.21,"final_cns_pct":21.4,"final_otu":43.6,"surfacing_leading_compartment":"4","surfacing_gf_pct":77.4},"steps":[{"phase":"DESCENT","start_depth":0.0,"depth":40.0,"duration_min":2.22,"duration_mmss":"02:13","runtime_min":2.22,"runtime_mmss":"02:13","gas_name":"32% Nitrox","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.52,"ead":33.2,"end":33.2,"density_g_l":6.21,"ceiling_depth":0.0,"gf_target":35.0,"leading_compartment":"16","cns_pct":0.7,"otu":1.8,"gas_volume_used":125.1},{"phase":"BOTTOM","start_depth":40.0,"depth":40.0,"duration_min":17.78,"duration_mmss":"17:47","runtime_min":20.0,"runtime_mmss":"20:00","gas_name":"32% Nitrox","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":1.52,"ead":33.2,"end":33.2,"density_g_l":6.21,"ceiling_depth":11.3,"gf_target":35.0,"leading_compartment":"1","cns_pct":17.7,"otu":34.0,"gas_volume_used":1689.3},{"phase":"ASCENT_TO_DECO","start_depth":40.0,"depth":12,"duration_min":3.11,"duration_mmss":"03:07","runtime_min":23.11,"runtime_mmss":"23:07","gas_name":"32% Nitrox","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":0.65,"ead":9.1,"end":9.1,"density_g_l":2.67,"ceiling_depth":10.4,"gf_target":35.0,"leading_compartment":"2","cns_pct":19.0,"otu":37.5,"gas_volume_used":211.3},{"phase":"DECO_STOP","start_depth":12,"depth":12,"duration_min":0.5,"duration_mmss":"00:30","runtime_min":23.61,"runtime_mmss":"23:37","gas_name":"32% Nitrox","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":0.65,"ead":9.1,"end":9.1,"density_g_l":2.67,"ceiling_depth":9.9,"gf_target":35.0,"leading_compartment":"2","cns_pct":19.1,"otu":37.7,"gas_volume_used":16.3},{"phase":"DECO_ASCENT","start_depth":12,"depth":9,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":23.94,"runtime_mmss":"23:57","gas_name":"32% Nitrox","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":0.56,"ead":6.5,"end":6.5,"density_g_l":2.29,"ceiling_depth":7.8,"gf_target":46.2,"leading_compartment":"2","cns_pct":19.1,"otu":37.8,"gas_volume_used":10.1},{"phase":"DECO_ASCENT","start_depth":9,"depth":6,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":24.28,"runtime_mmss":"24:17","gas_name":"32% Nitrox","f_o2_eff":0.32,"f_he_eff":0.0,"f_n2_eff":0.68,"po2_ata":0.47,"ead":3.9,"end":3.9,"density_g_l":1.91,"ceiling_depth":5.8,"gf_target":57.5,"leading_compartment":"2","cns_pct":19.2,"otu":37.8,"gas_volume_used":8.6},{"phase":"DECO_STOP","start_depth":6,"depth":6,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":25.28,"runtime_mmss":"25:17","gas_name":"O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.46,"ead":0.0,"end":0.0,"density_g_l":2.09,"ceiling_depth":4.5,"gf_target":57.5,"leading_compartment":"3","cns_pct":19.9,"otu":39.6,"gas_volume_used":23.4},{"phase":"DECO_ASCENT","start_depth":6,"depth":3,"duration_min":0.33,"duration_mmss":"00:20","runtime_min":25.61,"runtime_mmss":"25:37","gas_name":"O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.17,"ead":0.0,"end":0.0,"density_g_l":1.67,"ceiling_depth":3.0,"gf_target":68.8,"leading_compartment":"3","cns_pct":20.1,"otu":40.1,"gas_volume_used":7.0},{"phase":"DECO_STOP","start_depth":3,"depth":3,"duration_min":2.0,"duration_mmss":"02:00","runtime_min":27.61,"runtime_mmss":"27:37","gas_name":"O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":1.17,"ead":0.0,"end":0.0,"density_g_l":1.67,"ceiling_depth":1.3,"gf_target":68.8,"leading_compartment":"4","cns_pct":21.0,"otu":42.6,"gas_volume_used":37.4},{"phase":"SURFACE_ASCENT","start_depth":3,"depth":0.0,"duration_min":1.0,"duration_mmss":"01:00","runtime_min":28.61,"runtime_mmss":"28:37","gas_name":"O2 100%","f_o2_eff":1.0,"f_he_eff":0.0,"f_n2_eff":0.0,"po2_ata":0.88,"ead":0.0,"end":0.0,"density_g_l":1.26,"ceiling_depth":0.0,"gf_target":80.0,"leading_compartment":"4","cns_pct":21.4,"otu":43.6,"gas_volume_used":16.4}],"profile_points":[{"time_min":0.0,"depth":0.0,"ceiling_depth":0.0,"po2_ata":0.282,"density_g_l":1.15,"gas_name":"32% Nitrox","leading_compartment":"16"},{"time_min":2.222,"depth":40.0,"ceiling_depth":0.0,"po2_ata":1.52,"density_g_l":6.21,"gas_name":"32% Nitrox","leading_compartment":"16"},{"time_min":20.0,"depth":40.0,"ceiling_depth":11.34,"po2_ata":1.52,"density_g_l":6.21,"gas_name":"32% Nitrox","leading_compartment":"1"},{"time_min":23.111,"depth":12,"ceiling_depth":10.37,"po2_ata":0.653,"density_g_l":2.67,"gas_name":"32% Nitrox","leading_compartment":"2"},{"time_min":23.611,"depth":12,"ceiling_depth":9.91,"po2_ata":0.653,"density_g_l":2.67,"gas_name":"32% Nitrox","leading_compartment":"2"},{"time_min":23.944,"depth":9,"ceiling_depth":7.77,"po2_ata":0.56,"density_g_l":2.29,"gas_name":"32% Nitrox","leading_compartment":"2"},{"time_min":24.278,"depth":6,"ceiling_depth":5.8,"po2_ata":0.467,"density_g_l":1.91,"gas_name":"32% Nitrox","leading_compartment":"2"},{"time_min":25.278,"depth":6,"ceiling_depth":4.54,"po2_ata":1.461,"density_g_l":2.09,"gas_name":"O2 100%","leading_compartment":"3"},{"time_min":25.611,"depth":3,"ceiling_depth":2.98,"po2_ata":1.17,"density_g_l":1.67,"gas_name":"O2 100%","leading_compartment":"3"},{"time_min":27.611,"depth":3,"ceiling_depth":1.29,"po2_ata":1.17,"density_g_l":1.67,"gas_name":"O2 100%","leading_compartment":"4"},{"time_min":28.611,"depth":0.0,"ceiling_depth":0.0,"po2_ata":0.88,"density_g_l":1.26,"gas_name":"O2 100%","leading_compartment":"4"}],"bottom_turn_tissues":[{"compartment":"1","p_n2_bar":3.1322,"p_he_bar":0.0,"p_total_bar":3.1322},{"compartment":"2","p_n2_bar":2.7271,"p_he_bar":0.0,"p_total_bar":2.7271},{"compartment":"3","p_n2_bar":2.3246,"p_he_bar":0.0,"p_total_bar":2.3246},{"compartment":"4","p_n2_bar":1.9593,"p_he_bar":0.0,"p_total_bar":1.9593},{"compartment":"5","p_n2_bar":1.6429,"p_he_bar":0.0,"p_total_bar":1.6429},{"compartment":"6","p_n2_bar":1.3993,"p_he_bar":0.0,"p_total_bar":1.3993},{"compartment":"7","p_n2_bar":1.2056,"p_he_bar":0.0,"p_total_bar":1.2056},{"compartment":"8","p_n2_bar":1.0568,"p_he_bar":0.0,"p_total_bar":1.0568},{"compartment":"9","p_n2_bar":0.9457,"p_he_bar":0.0,"p_total_bar":0.9457},{"compartment":"10","p_n2_bar":0.8753,"p_he_bar":0.0,"p_total_bar":0.8753},{"compartment":"11","p_n2_bar":0.8286,"p_he_bar":0.0,"p_total_bar":0.8286},{"compartment":"12","p_n2_bar":0.7918,"p_he_bar":0.0,"p_total_bar":0.7918},{"compartment":"13","p_n2_bar":0.7628,"p_he_bar":0.0,"p_total_bar":0.7628},{"compartment":"14","p_n2_bar":0.7396,"p_he_bar":0.0,"p_total_bar":0.7396},{"compartment":"15","p_n2_bar":0.7215,"p_he_bar":0.0,"p_total_bar":0.7215},{"compartment":"16","p_n2_bar":0.7072,"p_he_bar":0.0,"p_total_bar":0.7072}],"final_compartments":[{"compartment":"1","t_half_n2_min":4.0,"t_half_he_min":1.51,"p_n2_bar":1.1674,"p_he_bar":0.0,"p_total_bar":1.1674,"m0_raw_bar":3.0252,"m0_gf_high_bar":2.5985,"surface_gf_pct":12.9,"pct_of_m0_raw":38.6,"ceiling_depth":0.0},{"compartment":"2","t_half_n2_min":8.0,"t_half_he_min":3.02,"p_n2_bar":1.7064,"p_he_bar":0.0,"p_total_bar":1.7064,"m0_raw_bar":2.3686,"m0_gf_high_bar":2.0732,"surface_gf_pct":55.2,"pct_of_m0_raw":72.0,"ceiling_depth":0.0},{"compartment":"3","t_half_n2_min":12.5,"t_half_he_min":4.72,"p_n2_bar":1.7687,"p_he_bar":0.0,"p_total_bar":1.7687,"m0_raw_bar":2.0962,"m0_gf_high_bar":1.8553,"surface_gf_pct":72.8,"pct_of_m0_raw":84.4,"ceiling_depth":0.0},{"compartment":"4","t_half_n2_min":18.5,"t_half_he_min":6.99,"p_n2_bar":1.6684,"p_he_bar":0.0,"p_total_bar":1.6684,"m0_raw_bar":1.8955,"m0_gf_high_bar":1.6947,"surface_gf_pct":77.4,"pct_of_m0_raw":88.0,"ceiling_depth":0.0},{"compartment":"5","t_half_n2_min":27.0,"t_half_he_min":10.21,"p_n2_bar":1.5023,"p_he_bar":0.0,"p_total_bar":1.5023,"m0_raw_bar":1.7171,"m0_gf_high_bar":1.552,"surface_gf_pct":74.0,"pct_of_m0_raw":87.5,"ceiling_depth":0.0},{"compartment":"6","t_half_n2_min":38.3,"t_half_he_min":14.48,"p_n2_bar":1.3349,"p_he_bar":0.0,"p_total_bar":1.3349,"m0_raw_bar":1.5613,"m0_gf_high_bar":1.4274,"surface_gf_pct":66.2,"pct_of_m0_raw":85.5,"ceiling_depth":0.0},{"compartment":"7","t_half_n2_min":54.3,"t_half_he_min":20.53,"p_n2_bar":1.1808,"p_he_bar":0.0,"p_total_bar":1.1808,"m0_raw_bar":1.4665,"m0_gf_high_bar":1.3515,"surface_gf_pct":50.3,"pct_of_m0_raw":80.5,"ceiling_depth":0.0},{"compartment":"8","t_half_n2_min":77.0,"t_half_he_min":29.11,"p_n2_bar":1.0508,"p_he_bar":0.0,"p_total_bar":1.0508,"m0_raw_bar":1.4005,"m0_gf_high_bar":1.2987,"surface_gf_pct":31.3,"pct_of_m0_raw":75.0,"ceiling_depth":0.0},{"compartment":"9","t_half_n2_min":109.0,"t_half_he_min":41.2,"p_n2_bar":0.9477,"p_he_bar":0.0,"p_total_bar":0.9477,"m0_raw_bar":1.3555,"m0_gf_high_bar":1.2627,"surface_gf_pct":12.1,"pct_of_m0_raw":69.9,"ceiling_depth":0.0},{"compartment":"10","t_half_n2_min":146.0,"t_half_he_min":55.19,"p_n2_bar":0.8797,"p_he_bar":0.0,"p_total_bar":0.8797,"m0_raw_bar":1.3167,"m0_gf_high_bar":1.2317,"surface_gf_pct":0.0,"pct_of_m0_raw":66.8,"ceiling_depth":0.0},{"compartment":"11","t_half_n2_min":187.0,"t_half_he_min":70.69,"p_n2_bar":0.8337,"p_he_bar":0.0,"p_total_bar":0.8337,"m0_raw_bar":1.2861,"m0_gf_high_bar":1.2072,"surface_gf_pct":0.0,"pct_of_m0_raw":64.8,"ceiling_depth":0.0},{"compartment":"12","t_half_n2_min":239.0,"t_half_he_min":90.34,"p_n2_bar":0.7967,"p_he_bar":0.0,"p_total_bar":0.7967,"m0_raw_bar":1.2546,"m0_gf_high_bar":1.182,"surface_gf_pct":0.0,"pct_of_m0_raw":63.5,"ceiling_depth":0.0},{"compartment":"13","t_half_n2_min":305.0,"t_half_he_min":115.29,"p_n2_bar":0.7672,"p_he_bar":0.0,"p_total_bar":0.7672,"m0_raw_bar":1.2242,"m0_gf_high_bar":1.1576,"surface_gf_pct":0.0,"pct_of_m0_raw":62.7,"ceiling_depth":0.0},{"compartment":"14","t_half_n2_min":390.0,"t_half_he_min":147.42,"p_n2_bar":0.7435,"p_he_bar":0.0,"p_total_bar":0.7435,"m0_raw_bar":1.1951,"m0_gf_high_bar":1.1344,"surface_gf_pct":0.0,"pct_of_m0_raw":62.2,"ceiling_depth":0.0},{"compartment":"15","t_half_n2_min":498.0,"t_half_he_min":188.24,"p_n2_bar":0.7247,"p_he_bar":0.0,"p_total_bar":0.7247,"m0_raw_bar":1.1764,"m0_gf_high_bar":1.1194,"surface_gf_pct":0.0,"pct_of_m0_raw":61.6,"ceiling_depth":0.0},{"compartment":"16","t_half_n2_min":635.0,"t_half_he_min":240.03,"p_n2_bar":0.7099,"p_he_bar":0.0,"p_total_bar":0.7099,"m0_raw_bar":1.1562,"m0_gf_high_bar":1.1033,"surface_gf_pct":0.0,"pct_of_m0_raw":61.4,"ceiling_depth":0.0}],"cylinder_logistics":[{"gas_name":"32% Nitrox","role":"bottom","cylinder_preset":"D12_232","start_pressure_psi":3365,"end_pressure_psi":2103.0,"turn_pressure_thirds_psi":2243.0,"volume_available":5495.4,"volume_consumed":2060.8,"volume_units":"liters","percent_consumed":37.5,"status":"OK"},{"gas_name":"O2 100%","role":"deco","cylinder_preset":"7L_232","start_pressure_psi":3365,"end_pressure_psi":3188.0,"turn_pressure_thirds_psi":2243.0,"volume_available":1602.8,"volume_consumed":84.2,"volume_units":"liters","percent_consumed":5.3,"status":"OK"}],"warnings":["GAS_DENSITY_ALERT: 6.21 g/L at 40 meters on 32% Nitrox."]},"bailout_plan":null,"safety_notice":"SAFETY \u0026 VERIFICATION NOTICE: Theoretical mathematical estimate only (not a certified dive computer or life-support system). You MUST independently verify all outputs, confirm any dive plan or gas blend with a certified dive professional, instructor, or gas blender, and physically analyze every cylinder (O2/He) before diving. Provided \"AS IS\" under Apache License 2.0 (see LICENSE, NOTICE, legal/terms.md); you assume all risk."},"what_if":[{"scenario":"GF 20/80 (All Gases)","gf_low":20.0,"gf_high":80.0,"first_stop_depth":15,"total_deco_min":5.83,"total_runtime_min":28.61,"final_cns_pct":21.2,"final_otu":43.2},{"scenario":"GF 30/70 (All Gases)","gf_low":30.0,"gf_high":70.0,"first_stop_depth":12,"total_deco_min":7.5,"total_runtime_min":30.61,"final_cns_pct":22.3,"final_otu":45.5},{"scenario":"GF 30/85 (All Gases)","gf_low":30.0,"gf_high":85.0,"first_stop_depth":12,"total_deco_min":4.5,"total_runtime_min":27.61,"final_cns_pct":20.9,"final_otu":42.4},{"scenario":"GF 40/85 (All Gases)","gf_low":40.0,"gf_high":85.0,"first_stop_depth":12,"total_deco_min":4.5,"total_runtime_min":27.61,"final_cns_pct":20.8,"final_otu":42.1},{"scenario":"Lost Deco Gas: O2 100%","gf_low":35,"gf_high":80,"first_stop_depth":12,"total_deco_min":8.5,"total_runtime_min":31.61,"final_cns_pct":19.2,"final_otu":37.8}]}],"standard_cylinders":{"AL40":{"name":"Aluminum 40 Stage","rated_cuft":40.0,"rated_psi":3000.0,"water_liters":5.7,"rated_bar":207.0},"AL80":{"name":"Aluminum 80","rated_cuft":77.4,"rated_psi":3000.0,"water_liters":11.1,"rated_bar":207.0},"LP85":{"name":"Low Pressure Steel 85","rated_cuft":85.0,"rated_psi":2640.0,"water_liters":13.4,"rated_bar":182.0},"LP108":{"name":"Low Pressure Steel 108","rated_cuft":108.0,"rated_psi":2640.0,"water_liters":17.0,"rated_bar":182.0},"HP100":{"name":"High Pressure Steel 100","rated_cuft":100.0,"rated_psi":3442.0,"water_liters":12.9,"rated_bar":237.0},"HP120":{"name":"High Pressure Steel 120","rated_cuft":120.0,"rated_psi":3442.0,"water_liters":15.3,"rated_bar":237.0},"2xAL80":{"name":"Doubles Aluminum 80","rated_cuft":154.8,"rated_psi":3000.0,"water_liters":22.2,"rated_bar":207.0},"2xLP85":{"name":"Doubles Steel LP85","rated_cuft":170.0,"rated_psi":2640.0,"water_liters":26.8,"rated_bar":182.0},"2xLP108":{"name":"Doubles Steel LP108","rated_cuft":216.0,"rated_psi":2640.0,"water_liters":34.0,"rated_bar":182.0},"2xHP100":{"name":"Doubles Steel HP100","rated_cuft":200.0,"rated_psi":3442.0,"water_liters":25.8,"rated_bar":237.0},"3L_200":{"name":"3L CCR Cylinder","rated_cuft":21.2,"rated_psi":2900.0,"water_liters":3.0,"rated_bar":200.0},"7L_232":{"name":"7L Euro Stage","rated_cuft":57.3,"rated_psi":3365.0,"water_liters":7.0,"rated_bar":232.0},"12L_232":{"name":"Single 12L Euro","rated_cuft":98.3,"rated_psi":3365.0,"water_liters":12.0,"rated_bar":232.0},"D12_232":{"name":"Twin 2x12L Euro Doubles","rated_cuft":196.6,"rated_psi":3365.0,"water_liters":24.0,"rated_bar":232.0}},"custom_cylinders":{},"standard_agency_mixes":[{"name":"EAN32","f_o2":0.32,"f_he":0.0},{"name":"EAN30","f_o2":0.3,"f_he":0.0},{"name":"Air (21%)","f_o2":0.21,"f_he":0.0},{"name":"Tx 21/35","f_o2":0.21,"f_he":0.35},{"name":"Tx 18/45","f_o2":0.18,"f_he":0.45},{"name":"Tx 15/55","f_o2":0.15,"f_he":0.55},{"name":"Tx 13/54","f_o2":0.13,"f_he":0.54},{"name":"Tx 12/60","f_o2":0.12,"f_he":0.6},{"name":"Tx 10/70","f_o2":0.1,"f_he":0.7}]};
+    const PLANNER_CONSTANTS = {"P0_BAR":1.01325,"P0_PSI":14.69595,"P_H2O_BAR":0.0627,"AIR_F_O2":0.21,"AIR_F_N2":0.79,"K_MSW_BAR":0.1,"K_FSW_BAR":0.030704545454545453,"K_MFW_BAR":0.0980665,"K_FFW_BAR":0.0298906692,"RHO_O2_STP":1.429,"RHO_N2_STP":1.2506,"RHO_HE_STP":0.1786,"CUFT_TO_LITERS":28.316846592,"ZHL16C_1B":["1b",5.0,1.1696,0.5578,1.88,1.6189,0.477],"ZHL16C_1A":["1",4.0,1.2599,0.505,1.51,1.7424,0.4245],"ZHL16C_REST":[["2",8.0,1.0,0.6514,3.02,1.383,0.5747],["3",12.5,0.8618,0.7222,4.72,1.1919,0.6527],["4",18.5,0.7562,0.7825,6.99,1.0458,0.7223],["5",27.0,0.62,0.8126,10.21,0.922,0.7582],["6",38.3,0.5043,0.8434,14.48,0.8205,0.7957],["7",54.3,0.441,0.8693,20.53,0.7305,0.8279],["8",77.0,0.4,0.891,29.11,0.6502,0.8553],["9",109.0,0.375,0.9092,41.2,0.595,0.8757],["10",146.0,0.35,0.9222,55.19,0.5545,0.8903],["11",187.0,0.3295,0.9319,70.69,0.5333,0.8997],["12",239.0,0.3065,0.9403,90.34,0.5189,0.9073],["13",305.0,0.2835,0.9477,115.29,0.5181,0.9122],["14",390.0,0.261,0.9544,147.42,0.5176,0.9171],["15",498.0,0.248,0.9602,188.24,0.5172,0.9217],["16",635.0,0.2327,0.9653,240.03,0.5119,0.9267]],"NOAA_SEGMENTS":[[0.5,0.6,-1800.0,1800.0],[0.6,0.7,-1500.0,1620.0],[0.7,0.8,-1200.0,1410.0],[0.8,0.9,-900.0,1170.0],[0.9,1.1,-600.0,900.0],[1.1,1.5,-300.0,570.0],[1.5,1.6,-750.0,1245.0]],"CYLINDER_ID_PATTERN":"^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$","UNSAFE_OBJECT_KEYS":["__proto__","constructor","prototype"],"SAFETY_VERIFICATION_NOTICE":"SAFETY \u0026 VERIFICATION NOTICE: Theoretical mathematical estimate only (not a certified dive computer or life-support system). You MUST independently verify all outputs, confirm any dive plan or gas blend with a certified dive professional, instructor, or gas blender, and physically analyze every cylinder (O2/He) before diving. Provided \"AS IS\" under Apache License 2.0 (see LICENSE, NOTICE, legal/terms.md); you assume all risk.","UNIT_DEFAULTS":{"imperial":{"stop_size":10.0,"last_oc_stop":10.0,"last_ccr_stop":10.0,"descent_rate":60.0,"ascent_rate":30.0,"deco_ascent_rate":30.0,"surface_ascent_rate":10.0,"bottom_rmv":0.75,"deco_rmv":0.6,"bailout_bottom_rmv":0.9,"bailout_deco_rmv":0.7,"stressed_rmv":1.0,"max_end":100.0,"first_switch_depth":70.0},"metric":{"stop_size":3.0,"last_oc_stop":3.0,"last_ccr_stop":3.0,"descent_rate":18.0,"ascent_rate":9.0,"deco_ascent_rate":9.0,"surface_ascent_rate":3.0,"bottom_rmv":20.0,"deco_rmv":16.0,"bailout_bottom_rmv":25.0,"bailout_deco_rmv":20.0,"stressed_rmv":28.0,"max_end":30.0,"first_switch_depth":21.0}}};
+    const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
-    // Physical Constants
-    const P0_BAR = 1.01325;
-    const P0_PSI = 14.69595;
-    const P_H2O_BAR = 0.0627;
+    // Physical Constants & Tables (sourced from scripts/zhl16c_planner.py)
+    const {
+      P0_BAR,
+      P0_PSI,
+      P_H2O_BAR,
+      AIR_F_O2,
+      AIR_F_N2,
+      K_MSW_BAR,
+      K_FSW_BAR,
+      K_MFW_BAR,
+      K_FFW_BAR,
+      RHO_O2_STP,
+      RHO_N2_STP,
+      RHO_HE_STP,
+      CUFT_TO_LITERS,
+      ZHL16C_1B,
+      ZHL16C_1A,
+      ZHL16C_REST,
+      NOAA_SEGMENTS,
+      UNIT_DEFAULTS,
+      SAFETY_VERIFICATION_NOTICE
+    } = PLANNER_CONSTANTS;
     const LN2 = Math.log(2.0);
-    const AIR_F_O2 = 0.21;
-    const AIR_F_N2 = 0.79;
-    const RHO_O2_STP = 1.4290;
-    const RHO_N2_STP = 1.2506;
-    const RHO_HE_STP = 0.1786;
-    const CUFT_TO_LITERS = 28.316846592;
-    const VIRIAL_COEFFS = {
-      O2: [-6.48e-4, 4.20e-6],
-      N2: [-2.01e-4, 4.55e-6],
-      He: [4.85e-4, -1.50e-7]
-    };
-
-    function virialZFactor(pBar, fO2, fHe) {
-      const fN2 = Math.max(0.0, 1.0 - fO2 - fHe);
-      const zO2 = 1.0 + VIRIAL_COEFFS.O2[0] * pBar + VIRIAL_COEFFS.O2[1] * pBar * pBar;
-      const zN2 = 1.0 + VIRIAL_COEFFS.N2[0] * pBar + VIRIAL_COEFFS.N2[1] * pBar * pBar;
-      const zHe = 1.0 + VIRIAL_COEFFS.He[0] * pBar + VIRIAL_COEFFS.He[1] * pBar * pBar;
-      return fO2 * zO2 + fN2 * zN2 + fHe * zHe;
+    const NOAA_BOUNDARIES = [NOAA_SEGMENTS[0][0], ...NOAA_SEGMENTS.map(s => s[1])];
+    function unitDefaults(depthUnits) {
+      return UNIT_DEFAULTS[depthUnits === "meters" ? "metric" : "imperial"];
     }
-
-    const ZHL16C_1B = ["1b", 5.0, 1.1696, 0.5578, 1.88, 1.6189, 0.4770];
-    const ZHL16C_1A = ["1", 4.0, 1.2599, 0.5050, 1.51, 1.7424, 0.4245];
-    const ZHL16C_REST = [
-      ["2", 8.0, 1.0000, 0.6514, 3.02, 1.3830, 0.5747],
-      ["3", 12.5, 0.8618, 0.7222, 4.72, 1.1919, 0.6527],
-      ["4", 18.5, 0.7562, 0.7825, 6.99, 1.0458, 0.7223],
-      ["5", 27.0, 0.6200, 0.8126, 10.21, 0.9220, 0.7582],
-      ["6", 38.3, 0.5043, 0.8434, 14.48, 0.8205, 0.7957],
-      ["7", 54.3, 0.4410, 0.8693, 20.53, 0.7305, 0.8279],
-      ["8", 77.0, 0.4000, 0.8910, 29.11, 0.6502, 0.8553],
-      ["9", 109.0, 0.3750, 0.9092, 41.20, 0.5950, 0.8757],
-      ["10", 146.0, 0.3500, 0.9222, 55.19, 0.5545, 0.8903],
-      ["11", 187.0, 0.3295, 0.9319, 70.69, 0.5333, 0.8997],
-      ["12", 239.0, 0.3065, 0.9403, 90.34, 0.5189, 0.9073],
-      ["13", 305.0, 0.2835, 0.9477, 115.29, 0.5181, 0.9122],
-      ["14", 390.0, 0.2610, 0.9544, 147.42, 0.5176, 0.9171],
-      ["15", 498.0, 0.2480, 0.9602, 188.24, 0.5172, 0.9217],
-      ["16", 635.0, 0.2327, 0.9653, 240.03, 0.5119, 0.9267]
-    ];
-
-    const NOAA_SEGMENTS = [
-      [0.50, 0.60, -1800.0, 1800.0],
-      [0.60, 0.70, -1500.0, 1620.0],
-      [0.70, 0.80, -1200.0, 1410.0],
-      [0.80, 0.90, -900.0, 1170.0],
-      [0.90, 1.10, -600.0, 900.0],
-      [1.10, 1.50, -300.0, 570.0],
-      [1.50, 1.60, -750.0, 1245.0]
-    ];
 
     // Live Application State
     let appState = {
@@ -1841,9 +1788,9 @@
 
     function getHydroGradientBar(depthUnits, waterType = "salt") {
       if (depthUnits === "feet") {
-        return waterType === "fresh" ? (0.0980665 * 0.3048) : (P0_BAR / 33.0);
+        return waterType === "fresh" ? K_FFW_BAR : K_FSW_BAR;
       }
-      return waterType === "fresh" ? 0.0980665 : 0.10000;
+      return waterType === "fresh" ? K_MFW_BAR : K_MSW_BAR;
     }
 
     function getSurfacePressureBar(elevFt) {
@@ -1921,12 +1868,11 @@
         const tLim = noaaTLim(po2Start);
         return tLim ? (dt / tLim) * 100.0 : 0;
       }
-      const boundaries = [0.50, 0.60, 0.70, 0.80, 0.90, 1.10, 1.50, 1.60];
       const pMin = Math.min(po2Start, po2End);
       const pMax = Math.max(po2Start, po2End);
       const totalDp = pMax - pMin;
       const cuts = [pMin];
-      for (const bPt of boundaries) {
+      for (const bPt of NOAA_BOUNDARIES) {
         if (pMin + 1e-9 < bPt && bPt < pMax - 1e-9) cuts.push(bPt);
       }
       cuts.push(pMax);
@@ -1937,24 +1883,17 @@
         const subDt = dt * ((pb - pa) / totalDp);
         const pMid = 0.5 * (pa + pb);
         if (pMid <= 0.50) continue;
-        let segM = null;
-        let segB = null;
-        for (const [low, high, m, b] of NOAA_SEGMENTS) {
-          if (pMid >= low - 1e-9 && pMid <= high + 1e-9) {
-            segM = m;
-            segB = b;
-            break;
-          }
-        }
-        if (segM !== null && segB !== null) {
+        const seg = NOAA_SEGMENTS.find(([low, high]) => pMid >= low - 1e-9 && pMid <= high + 1e-9);
+        if (seg) {
+          const [, , segM, segB] = seg;
           const rO2 = (pb - pa) / subDt;
           const tA = Math.max(1.0, segM * pa + segB);
           const tB = Math.max(1.0, segM * pb + segB);
           cnsTotal += (1.0 / (segM * rO2)) * Math.log(tB / tA) * 100.0;
-        } else {
-          const tMid = noaaTLim(pMid);
-          if (tMid) cnsTotal += (subDt / tMid) * 100.0;
+          continue;
         }
+        const tMid = noaaTLim(pMid);
+        if (tMid) cnsTotal += (subDt / tMid) * 100.0;
       }
       return Math.max(0.0, cnsTotal);
     }
@@ -2024,13 +1963,16 @@
       const cands = gases.filter(g => {
         if (!g.enabled) return false;
         const swNum = asStrictFiniteNumber(g.switch_depth);
-        const pMaxBar = (g.max_po2 || 1.6) * P0_BAR / g.f_o2;
-        const modRaw = Math.max(0, (pMaxBar - pSurf) / kBar);
-        const sw = Number.isFinite(swNum) && swNum > 0
-          ? swNum
-          : (g.role === "deco"
-              ? Math.max(stopSize, Math.floor((modRaw + 1e-6) / stopSize) * stopSize)
-              : Math.round(modRaw * 10) / 10);
+        let sw;
+        if (Number.isFinite(swNum) && swNum > 0) {
+          sw = swNum;
+        } else {
+          const pMaxBar = (g.max_po2 || 1.6) * P0_BAR / g.f_o2;
+          const modRaw = Math.max(0, (pMaxBar - pSurf) / kBar);
+          sw = g.role === "deco"
+            ? Math.max(stopSize, Math.floor((modRaw + 1e-6) / stopSize) * stopSize)
+            : Math.round(modRaw * 10) / 10;
+        }
         const po2Ata = (pAmb * g.f_o2) / P0_BAR;
         return depth <= sw + 1e-6 && po2Ata >= 0.16 && po2Ata <= (g.max_po2 || 1.6) + 0.05;
       });
@@ -2039,11 +1981,90 @@
       return cands[0];
     }
 
+    function solveStopWaitMin(tissuesN2, tissuesHe, table, pStop, pNext, dtAsc, quantumMin, decayQN2, decayQHe, gas, ascentMode, spDecoBar, gfNext) {
+      const a0 = alveolarInertPressures(pStop, gas.f_o2, gas.f_he, ascentMode, spDecoBar);
+      const isFlat = Math.abs(pNext - pStop) < 1e-9 || dtAsc <= 0;
+      let rN2 = 0.0;
+      let rHe = 0.0;
+      let useSchN2 = false;
+      let useSchHe = false;
+      if (!isFlat) {
+        const a1 = alveolarInertPressures(pNext, gas.f_o2, gas.f_he, ascentMode, spDecoBar);
+        rN2 = (a1.piN2 - a0.piN2) / dtAsc;
+        rHe = (a1.piHe - a0.piHe) / dtAsc;
+        useSchN2 = Math.abs(rN2) >= 1e-12;
+        useSchHe = Math.abs(rHe) >= 1e-12;
+      }
+      const pi0N2 = a0.piN2;
+      const pi0He = a0.piHe;
+      const expN2 = new Array(16);
+      const baseN2 = new Array(16);
+      const rokN2 = new Array(16);
+      const expHe = new Array(16);
+      const baseHe = new Array(16);
+      const rokHe = new Array(16);
+      if (dtAsc > 0) {
+        for (let i = 0; i < 16; i++) {
+          const kN2 = LN2 / table[i][1];
+          const kHe = LN2 / table[i][4];
+          expN2[i] = Math.exp(-kN2 * dtAsc);
+          expHe[i] = Math.exp(-kHe * dtAsc);
+          if (useSchN2) {
+            rokN2[i] = rN2 / kN2;
+            baseN2[i] = pi0N2 + rN2 * (dtAsc - 1.0 / kN2);
+          }
+          if (useSchHe) {
+            rokHe[i] = rHe / kHe;
+            baseHe[i] = pi0He + rHe * (dtAsc - 1.0 / kHe);
+          }
+        }
+      }
+      const simN2 = tissuesN2.slice();
+      const simHe = tissuesHe.slice();
+      const pLimit = pNext + 1e-5;
+      let waitMin = 0.0;
+      let blocker = 0;
+      while (true) {
+        let blocked = false;
+        for (let offset = 0; offset < 16; offset++) {
+          const i = (blocker + offset) & 15;
+          const row = table[i];
+          const p0N2 = simN2[i];
+          const p0He = simHe[i];
+          let pN2 = p0N2;
+          let pHe = p0He;
+          if (dtAsc > 0) {
+            pN2 = useSchN2 ? baseN2[i] - (pi0N2 - p0N2 - rokN2[i]) * expN2[i] : pi0N2 + (p0N2 - pi0N2) * expN2[i];
+            pHe = useSchHe ? baseHe[i] - (pi0He - p0He - rokHe[i]) * expHe[i] : pi0He + (p0He - pi0He) * expHe[i];
+          }
+          const pTot = pN2 + pHe;
+          if (pTot > 1e-12) {
+            const aW = (row[2] * pN2 + row[5] * pHe) / pTot;
+            const bW = (row[3] * pN2 + row[6] * pHe) / pTot;
+            const pTol = (pTot - aW * gfNext) / ((gfNext / bW) - gfNext + 1.0);
+            if (pTol > pLimit) {
+              blocker = i;
+              blocked = true;
+              break;
+            }
+          }
+        }
+        if (!blocked) return { waitMin, timedOut: false };
+        waitMin += quantumMin;
+        for (let i = 0; i < 16; i++) {
+          simN2[i] = pi0N2 + (simN2[i] - pi0N2) * decayQN2[i];
+          simHe[i] = pi0He + (simHe[i] - pi0He) * decayQHe[i];
+        }
+        if (waitMin > 2400) return { waitMin, timedOut: true };
+      }
+    }
+
     function executeSingleSchedule(cfg, scheduleMode) {
       const table = getZhlTable(cfg.comp1);
       const waterType = cfg.waterType === "fresh" ? "fresh" : "salt";
       const pSurf = getSurfacePressureBar(cfg.elevationFt);
       const kBar = getHydroGradientBar(cfg.depthUnits, waterType);
+      const dSurf = pSurf / kBar;
       const gfLow = cfg.gfLow / 100.0;
       const gfHigh = cfg.gfHigh / 100.0;
 
@@ -2099,31 +2120,34 @@
         return { maxP, leadLbl };
       }
 
-      function evolve(n2Arr, heArr, pStart, pEnd, dt, gas, modeStr, spBar) {
-        const a0 = alveolarInertPressures(pStart, gas.f_o2, gas.f_he, modeStr, spBar);
-        const a1 = alveolarInertPressures(pEnd, gas.f_o2, gas.f_he, modeStr, spBar);
-        const nextN2 = [];
-        const nextHe = [];
-        const isFlat = Math.abs(pEnd - pStart) < 1e-9;
+      function evolveFromAlv(n2Arr, heArr, a0, a1, isFlat, dt) {
+        const nextN2 = new Array(16);
+        const nextHe = new Array(16);
         for (let i = 0; i < 16; i++) {
           const [, thN2, , , thHe] = table[i];
-          nextN2.push(isFlat ? haldaneStep(n2Arr[i], a0.piN2, thN2, dt) : schreinerStep(n2Arr[i], a0.piN2, a1.piN2, thN2, dt));
-          nextHe.push(isFlat ? haldaneStep(heArr[i], a0.piHe, thHe, dt) : schreinerStep(heArr[i], a0.piHe, a1.piHe, thHe, dt));
+          nextN2[i] = isFlat ? haldaneStep(n2Arr[i], a0.piN2, thN2, dt) : schreinerStep(n2Arr[i], a0.piN2, a1.piN2, thN2, dt);
+          nextHe[i] = isFlat ? haldaneStep(heArr[i], a0.piHe, thHe, dt) : schreinerStep(heArr[i], a0.piHe, a1.piHe, thHe, dt);
         }
         return { nextN2, nextHe };
       }
 
-      function recordPoint(dVal, tVal, gfRef, gas, modeStr, spBar) {
-        const { maxP, leadLbl } = controllingCeiling(tissuesN2, tissuesHe, gfRef);
-        const ceilD = Math.max(0, (maxP - pSurf) / kBar);
-        const props = calcGasProps(dVal, gas.f_o2, gas.f_he, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, modeStr, spBar / P0_BAR, 1.40, 100.0, waterType);
+      function segMetricsFromAlv(dVal, pAmb, alv) {
+        const po2Ata = (pAmb * alv.fO2Eff) / P0_BAR;
+        const ead = Math.max(0, (dVal + dSurf) * (alv.fN2Eff / AIR_F_N2) - dSurf);
+        const end = cfg.o2Narcotic
+          ? Math.max(0, (dVal + dSurf) * Math.max(1e-6, 1.0 - alv.fHeEff) - dSurf)
+          : ead;
+        const rhoSurf = alv.fO2Eff * RHO_O2_STP + alv.fN2Eff * RHO_N2_STP + alv.fHeEff * RHO_HE_STP;
+        return { po2Ata, end, rhoDepth: rhoSurf * (pAmb / P0_BAR) };
+      }
+
+      function pushProfilePoint(dVal, tVal, ceilD, po2Ata, gasLabel) {
         profilePoints.push({
           time_min: tVal,
           depth: dVal,
           ceiling_depth: ceilD,
-          po2_ata: props.po2Ata,
-          gas_name: modeStr === "OC" ? gas.name : `${gas.name} (SP ${(spBar / P0_BAR).toFixed(2)})`,
-          leading_compartment: leadLbl
+          po2_ata: po2Ata,
+          gas_name: gasLabel
         });
       }
 
@@ -2134,19 +2158,21 @@
         const otuStart = otuTotal;
         const { maxP: maxPStart } = controllingCeiling(tissuesN2, tissuesHe, gfEval);
         const ceilStart = Math.max(0, (maxPStart - pSurf) / kBar);
-        const gasLabel = modeStr === "OC" ? gas.name : `${gas.name} (SP ${(spBar / P0_BAR).toFixed(2)})`;
-        if (profilePoints.length > 0 && profilePoints[profilePoints.length - 1].gas_name !== gasLabel) {
-          recordPoint(dStart, tStart, gfEval, gas, modeStr, spBar);
-        }
-
         const pStart = pSurf + dStart * kBar;
         const pEnd = pSurf + dEnd * kBar;
-        const evolved = evolve(tissuesN2, tissuesHe, pStart, pEnd, dt, gas, modeStr, spBar);
+        const a0 = alveolarInertPressures(pStart, gas.f_o2, gas.f_he, modeStr, spBar);
+        const isFlat = Math.abs(pEnd - pStart) < 1e-9;
+        const a1 = isFlat ? a0 : alveolarInertPressures(pEnd, gas.f_o2, gas.f_he, modeStr, spBar);
+        const propsStart = segMetricsFromAlv(dStart, pStart, a0);
+        const propsEnd = isFlat ? propsStart : segMetricsFromAlv(dEnd, pEnd, a1);
+        const gasLabel = modeStr === "OC" ? gas.name : `${gas.name} (SP ${(spBar / P0_BAR).toFixed(2)})`;
+        if (profilePoints.length > 0 && profilePoints[profilePoints.length - 1].gas_name !== gasLabel) {
+          pushProfilePoint(dStart, tStart, ceilStart, propsStart.po2Ata, gasLabel);
+        }
+
+        const evolved = evolveFromAlv(tissuesN2, tissuesHe, a0, a1, isFlat, dt);
         tissuesN2 = evolved.nextN2;
         tissuesHe = evolved.nextHe;
-
-        const propsStart = calcGasProps(dStart, gas.f_o2, gas.f_he, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, modeStr, spBar / P0_BAR, 1.40, 100.0, waterType);
-        const propsEnd = calcGasProps(dEnd, gas.f_o2, gas.f_he, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, modeStr, spBar / P0_BAR, 1.40, 100.0, waterType);
 
         cnsTotal += calcCnsSegment(propsStart.po2Ata, propsEnd.po2Ata, dt);
         otuTotal += calcOtuSegment(propsStart.po2Ata, propsEnd.po2Ata, dt);
@@ -2199,10 +2225,13 @@
           otu: otuTotal,
           gas_volume_used: volUsed
         });
-        recordPoint(dEnd, runtimeMin, gfEval, gas, modeStr, spBar);
+        pushProfilePoint(dEnd, runtimeMin, ceilDepth, propsEnd.po2Ata, gasLabel);
       }
 
-      recordPoint(0.0, 0.0, gfLow, bottomGas, bottomMode, spBottomBar);
+      const initCeil = Math.max(0, (controllingCeiling(tissuesN2, tissuesHe, gfLow).maxP - pSurf) / kBar);
+      const initAlv = alveolarInertPressures(pSurf, bottomGas.f_o2, bottomGas.f_he, bottomMode, spBottomBar);
+      const initGasLabel = bottomMode === "OC" ? bottomGas.name : `${bottomGas.name} (SP ${(spBottomBar / P0_BAR).toFixed(2)})`;
+      pushProfilePoint(0.0, 0.0, initCeil, (pSurf * initAlv.fO2Eff) / P0_BAR, initGasLabel);
 
       // 1. Descent & Bottom
       const targetD = cfg.depth;
@@ -2224,8 +2253,8 @@
       for (let d = maxStop; d >= effectiveLastStop - 1e-6; d -= cfg.stopSize) {
         if (d > 0) candStops.push(Number(d.toFixed(4)));
       }
-      if (!candStops.length || Math.abs(candStops[candStops.length - 1] - effectiveLastStop) > 1e-4) {
-        if (effectiveLastStop > 0) candStops.push(Number(effectiveLastStop.toFixed(4)));
+      if (effectiveLastStop > 0 && (!candStops.length || Math.abs(candStops[candStops.length - 1] - effectiveLastStop) > 1e-4)) {
+        candStops.push(Number(effectiveLastStop.toFixed(4)));
       }
       candStops.sort((a, b) => b - a);
 
@@ -2233,9 +2262,17 @@
         const dt = Math.abs(dFrom - dTo) / rateUse;
         const pFrom = pSurf + dFrom * kBar;
         const pTo = pSurf + dTo * kBar;
-        const sim = evolve(n2State, heState, pFrom, pTo, dt, gasUse, ascentMode, spDecoBar);
-        const { maxP } = controllingCeiling(sim.nextN2, sim.nextHe, gfAllow);
-        return maxP <= pTo + 1e-5;
+        const a0 = alveolarInertPressures(pFrom, gasUse.f_o2, gasUse.f_he, ascentMode, spDecoBar);
+        const isFlat = Math.abs(pTo - pFrom) < 1e-9;
+        const a1 = isFlat ? a0 : alveolarInertPressures(pTo, gasUse.f_o2, gasUse.f_he, ascentMode, spDecoBar);
+        const pLimit = pTo + 1e-5;
+        for (let i = 0; i < 16; i++) {
+          const [, thN2, aN2, bN2, thHe, aHe, bHe] = table[i];
+          const pN2 = isFlat ? haldaneStep(n2State[i], a0.piN2, thN2, dt) : schreinerStep(n2State[i], a0.piN2, a1.piN2, thN2, dt);
+          const pHe = isFlat ? haldaneStep(heState[i], a0.piHe, thHe, dt) : schreinerStep(heState[i], a0.piHe, a1.piHe, thHe, dt);
+          if (compCeilingBar(pN2, pHe, aN2, bN2, aHe, bHe, gfAllow).pTol > pLimit) return false;
+        }
+        return true;
       }
 
       let firstStopDepth = 0.0;
@@ -2262,6 +2299,8 @@
         appendSegment("ASCENT_TO_DECO", currentDepth, firstStopDepth, ascDt, activeAscGas, ascentMode, spDecoBar, cfg.bottomRmv, gfLow);
 
         const quantumMin = cfg.minStopSec / 60.0;
+        const decayQN2 = table.map(row => Math.exp(-(LN2 / row[1]) * quantumMin));
+        const decayQHe = table.map(row => Math.exp(-(LN2 / row[4]) * quantumMin));
         for (let i = 0; i < activeStops.length; i++) {
           const stopD = activeStops[i];
           const nextD = (i + 1 < activeStops.length) ? activeStops[i + 1] : 0.0;
@@ -2274,19 +2313,16 @@
             if (bestG.name !== activeAscGas.name) activeAscGas = bestG;
           }
 
-          let simN2 = [...tissuesN2];
-          let simHe = [...tissuesHe];
-          let waitMin = 0.0;
-          const pStop = pSurf + stopD * kBar;
-          while (!canAscendTo(stopD, nextD, simN2, simHe, activeAscGas, gfNext, rateNext)) {
-            waitMin += quantumMin;
-            const ev = evolve(simN2, simHe, pStop, pStop, quantumMin, activeAscGas, ascentMode, spDecoBar);
-            simN2 = ev.nextN2;
-            simHe = ev.nextHe;
-            if (waitMin > 2400) {
-              warnings.push(`DECO_TIMEOUT_WARNING: Stop at ${stopD.toFixed(1)} ${cfg.depthUnits} exceeded 2400 min cap; ceiling may not be cleared.`);
-              break;
-            }
+          const interDt = Math.abs(stopD - nextD) / rateNext;
+          const waitRes = solveStopWaitMin(
+            tissuesN2, tissuesHe, table,
+            pSurf + stopD * kBar, pSurf + nextD * kBar,
+            interDt, quantumMin, decayQN2, decayQHe,
+            activeAscGas, ascentMode, spDecoBar, gfNext
+          );
+          let waitMin = waitRes.waitMin;
+          if (waitRes.timedOut) {
+            warnings.push(`DECO_TIMEOUT_WARNING: Stop at ${stopD.toFixed(1)} ${cfg.depthUnits} exceeded 2400 min cap; ceiling may not be cleared.`);
           }
 
           if (waitMin > 0 || i === 0) {
@@ -2295,7 +2331,6 @@
             totalDecoMin += waitMin;
           }
 
-          const interDt = Math.abs(stopD - nextD) / rateNext;
           appendSegment(nextD > 0 ? "DECO_ASCENT" : "SURFACE_ASCENT", stopD, nextD, interDt, activeAscGas, ascentMode, spDecoBar, cfg.decoRmv, gfNext);
           totalDecoMin += interDt;
         }
@@ -2329,11 +2364,11 @@
       const cylinderLogistics = relevantGases.map(g => {
         const usedVol = gasConsumption[g.name] || 0.0;
         const spec = getCylinderSpec(g.cylinder_preset, "AL80");
-        const totalAvail = cfg.volumeUnits === "cuft"
-          ? spec.rated_cuft * ((g.start_pressure_psi || spec.rated_psi) / spec.rated_psi)
-          : spec.water_liters * (((g.start_pressure_psi || spec.rated_psi) / P0_PSI * P0_BAR) / P0_BAR);
-        const pctUsed = totalAvail > 0 ? (usedVol / totalAvail) * 100.0 : 0.0;
         const startPsi = g.start_pressure_psi || spec.rated_psi;
+        const totalAvail = cfg.volumeUnits === "cuft"
+          ? spec.rated_cuft * (startPsi / spec.rated_psi)
+          : spec.water_liters * (startPsi / P0_PSI);
+        const pctUsed = totalAvail > 0 ? (usedVol / totalAvail) * 100.0 : 0.0;
         const endPsi = Math.max(0, startPsi * (1.0 - usedVol / Math.max(1e-6, totalAvail)));
         const turnPsi = Math.round(startPsi * (2.0 / 3.0));
         let status = "OK";
@@ -2395,6 +2430,7 @@
     // -----------------------------------------------------------------------
     function readCurrentConfig() {
       const isMeters = appState.depthUnits === "meters";
+      const defs = unitDefaults(appState.depthUnits);
       const maxD = isMeters ? 305 : 1000;
       const rawGfLow = Math.min(100, Math.max(1, readNumericInput("input-gf-low", 30)));
       const gfHigh = Math.min(100, Math.max(1, readNumericInput("input-gf-high", 85)));
@@ -2413,16 +2449,16 @@
         spBottom: Math.min(1.60, Math.max(0.40, readNumericInput("input-sp-bottom", 1.20))),
         spDeco: Math.min(1.60, Math.max(0.40, readNumericInput("input-sp-deco", 1.30))),
         spUnits: document.getElementById("input-sp-units").value,
-        stopSize: Math.max(1, readNumericInput("input-stop-size", isMeters ? 3 : 10)),
-        lastOcStop: Math.max(1, readNumericInput("input-last-oc-stop", isMeters ? 3 : 10)),
-        lastCcrStop: Math.max(1, readNumericInput("input-last-ccr-stop", isMeters ? 3 : 10)),
+        stopSize: Math.max(1, readNumericInput("input-stop-size", defs.stop_size)),
+        lastOcStop: Math.max(1, readNumericInput("input-last-oc-stop", defs.last_oc_stop)),
+        lastCcrStop: Math.max(1, readNumericInput("input-last-ccr-stop", defs.last_ccr_stop)),
         minStopSec: Math.min(60, Math.max(1, Math.round(readNumericInput("input-min-stop-sec", 60)))),
-        bottomRmv: Math.max(0.1, readNumericInput("input-rmv-bottom", isMeters ? 20.0 : 0.75)),
-        decoRmv: Math.max(0.1, readNumericInput("input-rmv-deco", isMeters ? 16.0 : 0.60)),
-        descentRate: Math.max(1, readNumericInput("input-rate-desc", isMeters ? 18 : 60)),
-        ascentRate: Math.max(1, readNumericInput("input-rate-asc", isMeters ? 9 : 30)),
-        decoAscentRate: Math.max(1, readNumericInput("input-rate-deco", isMeters ? 9 : 30)),
-        surfaceAscentRate: Math.max(1, readNumericInput("input-rate-surf", isMeters ? 3 : 10)),
+        bottomRmv: Math.max(0.1, readNumericInput("input-rmv-bottom", defs.bottom_rmv)),
+        decoRmv: Math.max(0.1, readNumericInput("input-rmv-deco", defs.deco_rmv)),
+        descentRate: Math.max(1, readNumericInput("input-rate-desc", defs.descent_rate)),
+        ascentRate: Math.max(1, readNumericInput("input-rate-asc", defs.ascent_rate)),
+        decoAscentRate: Math.max(1, readNumericInput("input-rate-deco", defs.deco_ascent_rate)),
+        surfaceAscentRate: Math.max(1, readNumericInput("input-rate-surf", defs.surface_ascent_rate)),
         elevationFt: Math.min(15000, Math.max(0, readNumericInput("input-elevation", 0))),
         gases: appState.gases
       };
@@ -2437,22 +2473,27 @@
         .replace(/'/g, "&#39;");
     }
 
-    function renderGasInventoryTable() {
+    function renderGasInventoryTable(allCyls) {
       const tbody = document.getElementById("gas-inventory-tbody");
       if (!tbody) return;
+      const cyls = allCyls || getAllCylinders();
+      const keyGroups = partitionCylinderKeys(cyls);
       tbody.innerHTML = "";
       appState.gases.forEach((g, idx) => {
         const rowNum = idx + 1;
         const safeName = escapeHtml(g.name);
+        const switchDepthVal = (g.switch_depth !== null && g.switch_depth !== undefined && g.switch_depth !== "")
+          ? Number(g.switch_depth)
+          : "";
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><input type="text" aria-label="Gas mix ${rowNum} name" value="${safeName}" style="width:92px;padding:4px 6px;font-size:0.78rem;" onchange="updateGasField(${idx}, 'name', this.value)" /></td>
           <td><input type="number" aria-label="Gas mix ${rowNum} oxygen percent" value="${Math.round(g.f_o2 * 100)}" min="5" max="100" style="width:54px;padding:4px;" onchange="updateGasFraction(${idx}, 'f_o2', this.value)" /></td>
           <td><input type="number" aria-label="Gas mix ${rowNum} helium percent" value="${Math.round(g.f_he * 100)}" min="0" max="95" style="width:54px;padding:4px;" onchange="updateGasFraction(${idx}, 'f_he', this.value)" /></td>
-          <td><input type="number" aria-label="Gas mix ${rowNum} switch depth" value="${g.switch_depth !== null && g.switch_depth !== undefined && g.switch_depth !== "" ? Number(g.switch_depth) : ""}" placeholder="Auto" min="0" max="400" style="width:58px;padding:4px;" onchange="updateGasField(${idx}, 'switch_depth', this.value.trim() === '' ? null : Number(this.value))" /></td>
+          <td><input type="number" aria-label="Gas mix ${rowNum} switch depth" value="${switchDepthVal}" placeholder="Auto" min="0" max="400" style="width:58px;padding:4px;" onchange="updateGasField(${idx}, 'switch_depth', this.value.trim() === '' ? null : Number(this.value))" /></td>
           <td>
             <select aria-label="Gas mix ${rowNum} cylinder preset" style="width:88px;padding:4px;font-size:0.75rem;" onchange="updateGasField(${idx}, 'cylinder_preset', this.value)">
-              ${buildGasTableCylinderOptionsHtml(g.cylinder_preset)}
+              ${buildGasTableCylinderOptionsHtml(g.cylinder_preset, cyls, keyGroups)}
             </select>
           </td>
           <td><input type="checkbox" aria-label="Enable gas mix ${rowNum}" ${g.enabled ? "checked" : ""} onchange="updateGasField(${idx}, 'enabled', this.checked)" /></td>
@@ -2573,16 +2614,18 @@
       scaleDepthInput("u4-switch-depth", 70, 0);
       scalePressureInput("u4-fill-pressure", 2640, 10);
 
+      const u4Defs = unitDefaults(nextDepthUnits);
       const u4RmvEl = document.getElementById("u4-stressed-rmv");
       const u4AscEl = document.getElementById("u4-ascent-rate");
-      if (u4RmvEl) u4RmvEl.value = toMeters ? 28.0 : 1.00;
-      if (u4AscEl) u4AscEl.value = toMeters ? 9 : 30;
+      if (u4RmvEl) u4RmvEl.value = u4Defs.stressed_rmv;
+      if (u4AscEl) u4AscEl.value = u4Defs.ascent_rate;
     }
 
     function setDepthUnits(units) {
       if (appState.depthUnits === units) return;
       const prevUnits = appState.depthUnits;
       const toMeters = (units === "meters");
+      const defs = unitDefaults(units);
       const factor = toMeters ? 0.3048 : (1.0 / 0.3048);
       appState.depthUnits = units;
       appState.volumeUnits = toMeters ? "liters" : "cuft";
@@ -2590,21 +2633,21 @@
       applyUnitLabelsAndConvertTools(prevUnits, units);
 
       document.getElementById("input-depth").value = Math.max(1, Math.round(readNumericInput("input-depth", toMeters ? 150 : 45) * factor));
-      document.getElementById("input-stop-size").value = toMeters ? 3 : 10;
-      document.getElementById("input-last-oc-stop").value = toMeters ? 3 : 10;
-      document.getElementById("input-last-ccr-stop").value = toMeters ? 3 : 10;
-      document.getElementById("input-rate-desc").value = toMeters ? 18 : 60;
-      document.getElementById("input-rate-asc").value = toMeters ? 9 : 30;
-      document.getElementById("input-rate-deco").value = toMeters ? 9 : 30;
-      document.getElementById("input-rate-surf").value = toMeters ? 3 : 10;
-      document.getElementById("input-rmv-bottom").value = toMeters ? 20.0 : 0.75;
-      document.getElementById("input-rmv-deco").value = toMeters ? 16.0 : 0.60;
+      document.getElementById("input-stop-size").value = defs.stop_size;
+      document.getElementById("input-last-oc-stop").value = defs.last_oc_stop;
+      document.getElementById("input-last-ccr-stop").value = defs.last_ccr_stop;
+      document.getElementById("input-rate-desc").value = defs.descent_rate;
+      document.getElementById("input-rate-asc").value = defs.ascent_rate;
+      document.getElementById("input-rate-deco").value = defs.deco_ascent_rate;
+      document.getElementById("input-rate-surf").value = defs.surface_ascent_rate;
+      document.getElementById("input-rmv-bottom").value = defs.bottom_rmv;
+      document.getElementById("input-rmv-deco").value = defs.deco_rmv;
 
       appState.gases.forEach(g => {
         if (g.switch_depth) g.switch_depth = Math.round(g.switch_depth * factor);
       });
       renderGasInventoryTable();
-      recomputeDashboard();
+      recomputeDashboard(false);
       runAllUtilities();
     }
 
@@ -2614,26 +2657,39 @@
       recomputeDashboard();
     }
 
-    // Variant 1: Auto-Select Best Gas + Decompression Plan
-    function autoSelectBestGasAndPlan() {
-      const cfg = readCurrentConfig();
+    function isValidGasPercent(o2Pct, hePct) {
+      return o2Pct >= 1 && o2Pct <= 100 && hePct >= 0 && hePct <= 99 && o2Pct + hePct <= 100.01;
+    }
+
+    function computeBestMix(depth, maxPo2, maxEnd, allowHe, cfg) {
       const pSurf = getSurfacePressureBar(cfg.elevationFt);
       const kBar = getHydroGradientBar(cfg.depthUnits, cfg.waterType);
       const dSurf = pSurf / kBar;
-      const pAmbAta = (pSurf + cfg.depth * kBar) / P0_BAR;
-      const maxEnd = cfg.depthUnits === "feet" ? 100.0 : 30.0;
-
-      const fO2Best = Math.max(0.05, Math.floor((Math.min(1.0, 1.40 / pAmbAta)) * 100.0 + 1e-9) / 100.0);
-      let fHeNarc = 0.0;
-      if (cfg.o2Narcotic) {
-        fHeNarc = Math.max(0.0, 1.0 - ((maxEnd + dSurf) / (cfg.depth + dSurf)));
-      } else {
-        const fN2Max = Math.min(1.0 - fO2Best, AIR_F_N2 * ((maxEnd + dSurf) / (cfg.depth + dSurf)));
-        fHeNarc = Math.max(0.0, 1.0 - fO2Best - fN2Max);
+      const pAmbAta = (pSurf + depth * kBar) / P0_BAR;
+      const fO2 = Math.max(0.05, Math.floor(Math.min(1.0, maxPo2 / pAmbAta) * 100.0 + 1e-9) / 100.0);
+      let fHe = 0.0;
+      if (allowHe) {
+        let fHeNarc;
+        if (cfg.o2Narcotic) {
+          fHeNarc = Math.max(0.0, 1.0 - ((maxEnd + dSurf) / (depth + dSurf)));
+        } else {
+          const fN2Max = Math.min(1.0 - fO2, AIR_F_N2 * ((maxEnd + dSurf) / (depth + dSurf)));
+          fHeNarc = Math.max(0.0, 1.0 - fO2 - fN2Max);
+        }
+        const targetRhoSurf = 5.20 / pAmbAta;
+        const fHeDens = Math.max(0.0, (fO2 * (RHO_O2_STP - RHO_N2_STP) + RHO_N2_STP - targetRhoSurf) / (RHO_N2_STP - RHO_HE_STP));
+        fHe = Math.min(Number((1.0 - fO2).toFixed(2)), Math.ceil(Math.max(fHeNarc, fHeDens) * 100.0 - 1e-9) / 100.0);
       }
-      const targetRhoSurf = 5.20 / pAmbAta;
-      const fHeDens = Math.max(0.0, (fO2Best * (RHO_O2_STP - RHO_N2_STP) + RHO_N2_STP - targetRhoSurf) / (RHO_N2_STP - RHO_HE_STP));
-      const fHeBest = Math.min(Number((1.0 - fO2Best).toFixed(2)), Math.ceil(Math.max(fHeNarc, fHeDens) * 100.0 - 1e-9) / 100.0);
+      return { fO2, fHe, fN2: Math.max(0, 1.0 - fO2 - fHe), pSurf, kBar };
+    }
+
+    // Auto-Select Best Gas + Decompression Plan
+    function autoSelectBestGasAndPlan() {
+      const cfg = readCurrentConfig();
+      const maxEnd = unitDefaults(cfg.depthUnits).max_end;
+      const { fO2: fO2Best, fHe: fHeBest } = computeBestMix(cfg.depth, 1.40, maxEnd, true, cfg);
+      const isFeet = cfg.depthUnits === "feet";
+      const needsDoubles = cfg.depth >= (isFeet ? 130 : 40);
 
       const newGases = [
         {
@@ -2643,8 +2699,8 @@
           role: "bottom",
           max_po2: 1.40,
           switch_depth: cfg.depth,
-          cylinder_preset: cfg.depth >= (cfg.depthUnits === "feet" ? 130 : 40) ? "2xLP85" : "AL80",
-          start_pressure_psi: cfg.depth >= (cfg.depthUnits === "feet" ? 130 : 40) ? 2640 : 3000,
+          cylinder_preset: needsDoubles ? "2xLP85" : "AL80",
+          start_pressure_psi: needsDoubles ? 2640 : 3000,
           enabled: true
         }
       ];
@@ -2652,17 +2708,17 @@
       if (fO2Best < 0.18) {
         newGases.push({
           name: "EAN32", f_o2: 0.32, f_he: 0.0, role: "deco", max_po2: 1.40,
-          switch_depth: cfg.depthUnits === "feet" ? 110 : 33, cylinder_preset: "AL80", start_pressure_psi: 3000, enabled: true
+          switch_depth: isFeet ? 110 : 33, cylinder_preset: "AL80", start_pressure_psi: 3000, enabled: true
         });
       }
-      if (cfg.depth >= (cfg.depthUnits === "feet" ? 100 : 30)) {
+      if (cfg.depth >= (isFeet ? 100 : 30)) {
         newGases.push({
           name: "EAN50", f_o2: 0.50, f_he: 0.0, role: "deco", max_po2: 1.60,
-          switch_depth: cfg.depthUnits === "feet" ? 70 : 21, cylinder_preset: "AL80", start_pressure_psi: 3000, enabled: true
+          switch_depth: isFeet ? 70 : 21, cylinder_preset: "AL80", start_pressure_psi: 3000, enabled: true
         });
         newGases.push({
           name: "O2 100%", f_o2: 1.00, f_he: 0.0, role: "deco", max_po2: 1.60,
-          switch_depth: cfg.depthUnits === "feet" ? 20 : 6, cylinder_preset: "AL40", start_pressure_psi: 3000, enabled: true
+          switch_depth: isFeet ? 20 : 6, cylinder_preset: "AL40", start_pressure_psi: 3000, enabled: true
         });
       }
 
@@ -2779,7 +2835,7 @@
       };
     }
 
-    function renderChartHoverAtTime(tQuery, relX, relY) {
+    function renderChartHoverAtTime(tQuery, relX, relY, preReadContainerRect) {
       const g = appState.chartGeom;
       const plan = appState.lastPlanResult;
       const hoverGrp = document.getElementById("chart-hover-group");
@@ -2824,7 +2880,7 @@
       `;
       tooltip.style.display = "block";
 
-      const containerRect = container.getBoundingClientRect();
+      const containerRect = preReadContainerRect || container.getBoundingClientRect();
       const ttWidth = tooltip.offsetWidth || 235;
       const ttHeight = tooltip.offsetHeight || 145;
       const leftPos = (relX + 16 + ttWidth > containerRect.width - 12)
@@ -2847,7 +2903,7 @@
       const clampedX = Math.min(g.padL + g.plotW, Math.max(g.padL, svgX));
       const tQuery = ((clampedX - g.padL) / g.plotW) * g.maxT;
       const containerRect = container.getBoundingClientRect();
-      renderChartHoverAtTime(tQuery, evt.clientX - containerRect.left, evt.clientY - containerRect.top);
+      renderChartHoverAtTime(tQuery, evt.clientX - containerRect.left, evt.clientY - containerRect.top, containerRect);
     }
 
     function handleChartKeydown(evt) {
@@ -2882,7 +2938,7 @@
       if (tooltip) tooltip.style.display = "none";
     }
 
-    function recomputeDashboard() {
+    function recomputeDashboard(refreshRockBottom = true) {
       const cfg = readCurrentConfig();
       const primaryMode = cfg.diveMode === "CCR" && appState.scheduleView === "bailout" ? "BAILOUT" : cfg.diveMode;
       const plan = executeSingleSchedule(cfg, primaryMode);
@@ -2994,23 +3050,21 @@
         `;
       }).join("");
 
-      runUtilityDensityAndRockBottom();
+      if (refreshRockBottom) runUtilityDensityAndRockBottom(cfg);
     }
 
     // -----------------------------------------------------------------------
-    // Diver Utility Tools 1, 2, 3, and 4 Live Calculators
+    // Diver Utility Tools Live Calculators
     // -----------------------------------------------------------------------
     function readNumericInput(elementId, fallback) {
       const el = document.getElementById(elementId);
       if (!el) return fallback;
-      const raw = String(el.value).trim();
-      if (raw === "") return fallback;
-      const parsed = Number(raw);
+      const parsed = asStrictFiniteNumber(el.value);
       return Number.isFinite(parsed) ? parsed : fallback;
     }
 
-    function runUtilityModAndMaxDepth() {
-      const cfg = readCurrentConfig();
+    function runUtilityModAndMaxDepth(sharedCfg) {
+      const cfg = sharedCfg || readCurrentConfig();
       const dUnit = cfg.depthUnits === "feet" ? "ft" : "m";
       const depth = Math.max(1, readNumericInput("u1-depth", 130));
       const o2Pct = readNumericInput("u1-fo2", 32);
@@ -3021,7 +3075,7 @@
       const maxEnd = Math.max(10, readNumericInput("u1-max-end", 100));
       const resultsBox = document.getElementById("u1-results-box");
 
-      if (o2Pct < 1 || o2Pct > 100 || hePct < 0 || hePct > 99 || o2Pct + hePct > 100.01) {
+      if (!isValidGasPercent(o2Pct, hePct)) {
         resultsBox.innerHTML = `<div class="alert-item" role="alert">[INVALID GAS MIX] Oxygen % must be 1-100%, Helium % must be 0-99%, and O2% + He% cannot exceed 100%.</div>`;
         return;
       }
@@ -3105,30 +3159,14 @@
       runUtilityBestMix();
     }
 
-    function runUtilityBestMix() {
-      const cfg = readCurrentConfig();
+    function runUtilityBestMix(sharedCfg) {
+      const cfg = sharedCfg || readCurrentConfig();
       const dUnit = cfg.depthUnits === "feet" ? "ft" : "m";
-      const allowHe = appState.bestMixAllowHe !== false;
+      const allowHe = appState.bestMixAllowHe;
       const depth = Math.max(1, readNumericInput("u2-depth", 200));
       const maxPo2 = Math.max(0.2, readNumericInput("u2-po2", 1.40));
       const maxEnd = Math.max(10, readNumericInput("u2-end", 100));
-
-      const pSurf = getSurfacePressureBar(cfg.elevationFt);
-      const kBar = getHydroGradientBar(cfg.depthUnits, cfg.waterType);
-      const dSurf = pSurf / kBar;
-      const pAmbAta = (pSurf + depth * kBar) / P0_BAR;
-
-      const fO2Best = Math.max(0.05, Math.floor(Math.min(1.0, maxPo2 / pAmbAta) * 100.0 + 1e-9) / 100.0);
-      let fHeBest = 0.0;
-      if (allowHe) {
-        const fHeNarc = cfg.o2Narcotic
-          ? Math.max(0.0, 1.0 - ((maxEnd + dSurf) / (depth + dSurf)))
-          : Math.max(0.0, 1.0 - fO2Best - Math.min(1.0 - fO2Best, AIR_F_N2 * ((maxEnd + dSurf) / (depth + dSurf))));
-        const targetRhoSurf = 5.20 / pAmbAta;
-        const fHeDens = Math.max(0.0, (fO2Best * (RHO_O2_STP - RHO_N2_STP) + RHO_N2_STP - targetRhoSurf) / (RHO_N2_STP - RHO_HE_STP));
-        fHeBest = Math.min(Number((1.0 - fO2Best).toFixed(2)), Math.ceil(Math.max(fHeNarc, fHeDens) * 100.0 - 1e-9) / 100.0);
-      }
-      const fN2Best = Math.max(0, 1.0 - fO2Best - fHeBest);
+      const { fO2: fO2Best, fHe: fHeBest, fN2: fN2Best, pSurf, kBar } = computeBestMix(depth, maxPo2, maxEnd, allowHe, cfg);
       const props = calcGasProps(depth, fO2Best, fHeBest, cfg.o2Narcotic, cfg.elevationFt, cfg.depthUnits, "OC", 1.2, maxPo2, maxEnd, cfg.waterType);
 
       const alerts = [];
@@ -3193,8 +3231,8 @@
       `;
     }
 
-    function runUtilityBlender() {
-      const cfg = readCurrentConfig();
+    function runUtilityBlender(sharedCfg) {
+      const cfg = sharedCfg || readCurrentConfig();
       const isMetric = cfg.depthUnits === "meters";
       const pUnit = isMetric ? "bar" : "psi";
       const cylKey = document.getElementById("u3-cylinder").value;
@@ -3211,10 +3249,7 @@
         return;
       }
 
-      if (
-        o2StartPct < 1 || o2StartPct > 100 || heStartPct < 0 || heStartPct > 99 || o2StartPct + heStartPct > 100.01 ||
-        o2TargetPct < 1 || o2TargetPct > 100 || heTargetPct < 0 || heTargetPct > 99 || o2TargetPct + heTargetPct > 100.01
-      ) {
+      if (!isValidGasPercent(o2StartPct, heStartPct) || !isValidGasPercent(o2TargetPct, heTargetPct)) {
         resultsBox.innerHTML = `<div class="alert-item" role="alert">[INVALID GAS MIX] Oxygen % must be 1-100%, Helium % must be 0-99%, and O2% + He% cannot exceed 100% for residual or target mixes.</div>`;
         return;
       }
@@ -3318,7 +3353,8 @@
       const ascEl = document.getElementById("u4-ascent-rate");
 
       if (depthEl) depthEl.value = Math.round(cfg.depth);
-      if (cylEl && (Object.prototype.hasOwnProperty.call(allCyls, bGas.cylinder_preset) || (cylEl.options && Array.from(cylEl.options).some(o => o.value === bGas.cylinder_preset)))) {
+      const hasMatchingOption = Boolean(cylEl && cylEl.options && Array.from(cylEl.options).some(o => o.value === bGas.cylinder_preset));
+      if (cylEl && (hasOwn(allCyls, bGas.cylinder_preset) || hasMatchingOption)) {
         cylEl.value = bGas.cylinder_preset;
       }
       if (fillEl) {
@@ -3330,8 +3366,8 @@
       runUtilityDensityAndRockBottom();
     }
 
-    function runUtilityDensityAndRockBottom() {
-      const cfg = readCurrentConfig();
+    function runUtilityDensityAndRockBottom(sharedCfg) {
+      const cfg = sharedCfg || readCurrentConfig();
       const isMetric = cfg.depthUnits === "meters";
       const dUnit = isMetric ? "m" : "ft";
       const vUnit = cfg.volumeUnits;
@@ -3341,13 +3377,13 @@
       const depth = Math.max(1, readNumericInput("u4-depth", cfg.depth));
       const cylEl = document.getElementById("u4-cylinder");
       const bGas = cfg.gases[0] || { cylinder_preset: "2xLP85", start_pressure_psi: 2640 };
-      const cylKey = (cylEl && cylEl.value) || bGas.cylinder_preset || "2xLP85";
+      const cylKey = (cylEl && cylEl.value) || bGas.cylinder_preset;
       const spec = getCylinderSpec(cylKey, "2xLP85");
       const defaultFill = isMetric ? spec.rated_bar : spec.rated_psi;
 
       const fillPressure = Math.max(10, readNumericInput("u4-fill-pressure", defaultFill));
       const swDepth = Math.max(0, readNumericInput("u4-switch-depth", 70));
-      const stressedRmv = Math.max(0.1, readNumericInput("u4-stressed-rmv", isMetric ? 28.0 : 1.00));
+      const stressedRmv = Math.max(0.1, readNumericInput("u4-stressed-rmv", unitDefaults(cfg.depthUnits).stressed_rmv));
       const numDivers = Math.max(1, Math.round(readNumericInput("u4-divers", 2)));
       const problemMin = Math.max(0, readNumericInput("u4-problem-min", 1.0));
       const ascentRate = Math.max(1, readNumericInput("u4-ascent-rate", cfg.ascentRate));
@@ -3471,11 +3507,12 @@
       `;
     }
 
-    function runAllUtilities() {
-      runUtilityModAndMaxDepth();
-      runUtilityBestMix();
-      runUtilityBlender();
-      runUtilityDensityAndRockBottom();
+    function runAllUtilities(sharedCfg) {
+      const cfg = sharedCfg || readCurrentConfig();
+      runUtilityModAndMaxDepth(cfg);
+      runUtilityBestMix(cfg);
+      runUtilityBlender(cfg);
+      runUtilityDensityAndRockBottom(cfg);
       runUtilitySurfaceInterval();
     }
 
@@ -3497,7 +3534,7 @@
       tabs[nextIdx].click();
     }
 
-    function switchMainWorkspaceTab(viewId, btnEl) {
+    function switchMainWorkspaceTab(viewId) {
       ["main-view-planner", "main-view-tools"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("active", id === viewId);
@@ -3524,7 +3561,7 @@
     }
 
     function createNewBlankProfile() {
-      switchMainWorkspaceTab("main-view-planner", document.getElementById("main-tab-btn-planner"));
+      switchMainWorkspaceTab("main-view-planner");
       appState.waterType = "salt";
       const isMeters = (appState.depthUnits === "meters");
       const nameInput = document.getElementById("input-profile-name");
@@ -3579,15 +3616,18 @@
     const CUSTOM_PROFILES_STORAGE_KEY = "zhl16c-custom-profiles";
     const CUSTOM_CYLINDERS_STORAGE_KEY = "zhl16c-custom-cylinders";
     const MAX_IMPORT_BYTES = 1048576;
-    const CYLINDER_ID_REGEX = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/;
-    const UNSAFE_CYL_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+    const CYLINDER_ID_REGEX = new RegExp(PLANNER_CONSTANTS.CYLINDER_ID_PATTERN);
+    const UNSAFE_OBJECT_KEYS = new Set(PLANNER_CONSTANTS.UNSAFE_OBJECT_KEYS);
+    let _browserCylCache = { raw: undefined, value: null };
+    let _allCylCache = { raw: undefined, std: null, cli: null, value: null };
+    let _customProfilesCache = { raw: undefined, cylRaw: undefined, value: null };
     let cylinderModalUnitMode = "imperial";
     let lastCylinderModalTrigger = null;
 
     function isValidCylinderId(rawId) {
       if (typeof rawId !== "string") return false;
       const clean = rawId.trim();
-      return Boolean(clean) && !UNSAFE_CYL_KEYS.has(clean) && CYLINDER_ID_REGEX.test(clean);
+      return Boolean(clean) && !UNSAFE_OBJECT_KEYS.has(clean) && CYLINDER_ID_REGEX.test(clean);
     }
 
     function deriveCylinderSpec(rawName, opts) {
@@ -3648,26 +3688,43 @@
     function sanitizeImportedCylinder(cid, rawSpec) {
       if (!isValidCylinderId(cid) || !rawSpec || typeof rawSpec !== "object") return null;
       const cleanId = cid.trim();
-      if (Object.prototype.hasOwnProperty.call(BENCHMARK_DATA.standard_cylinders, cleanId)) return null;
+      if (hasOwn(BENCHMARK_DATA.standard_cylinders, cleanId)) return null;
       const derived = deriveCylinderSpec(rawSpec.name || cleanId, rawSpec);
       return derived && derived.spec ? { id: cleanId, spec: derived.spec } : null;
     }
 
-    function getBrowserCustomCylinders() {
-      try {
-        const raw = localStorage.getItem(CUSTOM_CYLINDERS_STORAGE_KEY);
-        if (!raw) return {};
-        const parsed = stripUnsafeKeys(JSON.parse(raw));
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-        const cleanMap = {};
-        Object.keys(parsed).slice(0, 50).forEach(cid => {
-          const ok = sanitizeImportedCylinder(cid, parsed[cid]);
-          if (ok) cleanMap[ok.id] = ok.spec;
-        });
-        return cleanMap;
-      } catch (e) {
-        return {};
+    function mergeSanitizedCylinders(targetMap, rawMap) {
+      let added = 0;
+      Object.keys(rawMap).slice(0, 50).forEach(cid => {
+        const clean = sanitizeImportedCylinder(cid, rawMap[cid]);
+        if (clean) {
+          targetMap[clean.id] = clean.spec;
+          added += 1;
+        }
+      });
+      return added;
+    }
+
+    function _readBrowserCustomCylindersCached(raw) {
+      if (raw === _browserCylCache.raw) return _browserCylCache.value;
+      let cleanMap = {};
+      if (raw) {
+        try {
+          const parsed = stripUnsafeKeys(JSON.parse(raw));
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            mergeSanitizedCylinders(cleanMap, parsed);
+          }
+        } catch (e) {
+          cleanMap = {};
+        }
       }
+      _browserCylCache = { raw, value: cleanMap };
+      return cleanMap;
+    }
+
+    function getBrowserCustomCylinders() {
+      const raw = safeStorageGet(CUSTOM_CYLINDERS_STORAGE_KEY, null);
+      return { ..._readBrowserCustomCylindersCached(raw) };
     }
 
     function saveBrowserCustomCylinders(cylMap) {
@@ -3675,41 +3732,54 @@
     }
 
     function getAllCylinders() {
-      const merged = {};
+      const raw = safeStorageGet(CUSTOM_CYLINDERS_STORAGE_KEY, null);
       const builtins = BENCHMARK_DATA.standard_cylinders || {};
+      const cliCustom = BENCHMARK_DATA.custom_cylinders || {};
+      if (raw === _allCylCache.raw && builtins === _allCylCache.std && cliCustom === _allCylCache.cli) {
+        return _allCylCache.value;
+      }
+      const merged = {};
       Object.keys(builtins).forEach(k => {
         merged[k] = { ...builtins[k], _source: "builtin" };
       });
-      const cliCustom = BENCHMARK_DATA.custom_cylinders || {};
       Object.keys(cliCustom).forEach(k => {
-        if (!Object.prototype.hasOwnProperty.call(merged, k)) {
+        if (!hasOwn(merged, k)) {
           merged[k] = { ...cliCustom[k], _source: "cli" };
         }
       });
-      const browserCustom = getBrowserCustomCylinders();
+      const browserCustom = _readBrowserCustomCylindersCached(raw);
       Object.keys(browserCustom).forEach(k => {
-        if (!Object.prototype.hasOwnProperty.call(builtins, k)) {
+        if (!hasOwn(builtins, k)) {
           merged[k] = { ...browserCustom[k], _source: "browser" };
         }
       });
+      _allCylCache = { raw, std: builtins, cli: cliCustom, value: merged };
       return merged;
+    }
+
+    function partitionCylinderKeys(all) {
+      const customKeys = [];
+      const builtinKeys = [];
+      Object.keys(all).forEach(k => {
+        (all[k]._source === "builtin" ? builtinKeys : customKeys).push(k);
+      });
+      return { customKeys, builtinKeys };
     }
 
     function getCylinderSpec(cylKey, fallbackKey = "AL80") {
       const all = getAllCylinders();
-      if (cylKey && Object.prototype.hasOwnProperty.call(all, cylKey)) return all[cylKey];
-      if (fallbackKey && Object.prototype.hasOwnProperty.call(all, fallbackKey)) return all[fallbackKey];
-      return all["AL80"] || BENCHMARK_DATA.standard_cylinders["AL80"];
+      if (cylKey && hasOwn(all, cylKey)) return all[cylKey];
+      if (fallbackKey && hasOwn(all, fallbackKey)) return all[fallbackKey];
+      return all["AL80"];
     }
 
     function formatCylinderOptionLabel(id, spec) {
       return `${id} - ${spec.name} (${spec.rated_cuft} cuft @ ${Math.round(spec.rated_psi)} psi | ${spec.water_liters}L @ ${Math.round(spec.rated_bar)} bar)`;
     }
 
-    function buildGasTableCylinderOptionsHtml(selectedKey) {
-      const all = getAllCylinders();
-      const customKeys = Object.keys(all).filter(k => all[k]._source !== "builtin");
-      const builtinKeys = Object.keys(all).filter(k => all[k]._source === "builtin");
+    function buildGasTableCylinderOptionsHtml(selectedKey, allCyls, keyGroups) {
+      const all = allCyls || getAllCylinders();
+      const { customKeys, builtinKeys } = keyGroups || partitionCylinderKeys(all);
       const optHtml = k => `<option value="${escapeHtml(k)}" ${selectedKey === k ? "selected" : ""}>${escapeHtml(k)}</option>`;
       if (customKeys.length > 0) {
         return `<optgroup label="Custom">${customKeys.map(optHtml).join("")}</optgroup><optgroup label="Standard">${builtinKeys.map(optHtml).join("")}</optgroup>`;
@@ -3717,18 +3787,22 @@
       return builtinKeys.map(optHtml).join("");
     }
 
-    function populateCylinderSelect(selectId, defaultKey) {
+    function populateCylinderSelect(selectId, allCyls, keyGroups) {
       const sel = document.getElementById(selectId);
       if (!sel) return;
-      const all = getAllCylinders();
-      const customKeys = Object.keys(all).filter(k => all[k]._source !== "builtin");
-      const builtinKeys = Object.keys(all).filter(k => all[k]._source === "builtin");
+      const all = allCyls || getAllCylinders();
+      const { customKeys, builtinKeys } = keyGroups || partitionCylinderKeys(all);
       const attrDef = sel.getAttribute ? sel.getAttribute("data-default-cylinder") : null;
-      const fallback = attrDef || defaultKey || "AL80";
+      const fallback = attrDef || "AL80";
       const prevVal = sel.value;
-      const chosen = (prevVal && Object.prototype.hasOwnProperty.call(all, prevVal))
-        ? prevVal
-        : (Object.prototype.hasOwnProperty.call(all, fallback) ? fallback : (builtinKeys[0] || "AL80"));
+      let chosen;
+      if (prevVal && hasOwn(all, prevVal)) {
+        chosen = prevVal;
+      } else if (hasOwn(all, fallback)) {
+        chosen = fallback;
+      } else {
+        chosen = builtinKeys[0] || "AL80";
+      }
 
       const optHtml = k => `<option value="${escapeHtml(k)}" ${chosen === k ? "selected" : ""}>${escapeHtml(formatCylinderOptionLabel(k, all[k]))}</option>`;
       if (customKeys.length > 0) {
@@ -3739,11 +3813,13 @@
       sel.value = chosen;
     }
 
-    function populateAllCylinderDropdowns() {
-      populateCylinderSelect("u1-cylinder", "AL80");
-      populateCylinderSelect("u3-cylinder", "2xLP85");
-      populateCylinderSelect("u4-cylinder", "2xLP85");
-      renderGasInventoryTable();
+    function populateAllCylinderDropdowns(includeGasTable = true) {
+      const all = getAllCylinders();
+      const keyGroups = partitionCylinderKeys(all);
+      populateCylinderSelect("u1-cylinder", all, keyGroups);
+      populateCylinderSelect("u3-cylinder", all, keyGroups);
+      populateCylinderSelect("u4-cylinder", all, keyGroups);
+      if (includeGasTable) renderGasInventoryTable(all);
     }
 
     function showCylinderModalAlert(msg, isError = true) {
@@ -3863,7 +3939,7 @@
         showCylinderModalAlert("[INVALID ID] Cylinder ID must be 1-32 ASCII chars matching [A-Za-z0-9._-] starting with a letter or digit.", true);
         return false;
       }
-      if (Object.prototype.hasOwnProperty.call(BENCHMARK_DATA.standard_cylinders, rawId)) {
+      if (hasOwn(BENCHMARK_DATA.standard_cylinders, rawId)) {
         showCylinderModalAlert(`[BUILT-IN PROTECTED] '${rawId}' is a standard built-in cylinder and cannot be overwritten. Choose a custom ID.`, true);
         return false;
       }
@@ -3885,10 +3961,7 @@
       const browserMap = getBrowserCustomCylinders();
       browserMap[rawId] = derived.spec;
       saveBrowserCustomCylinders(browserMap);
-      populateAllCylinderDropdowns();
-      recomputeDashboard();
-      runAllUtilities();
-      renderCustomCylindersTable();
+      refreshAfterCylinderMutation();
       showCylinderModalAlert(`[SAVED] '${rawId}' (${derived.spec.rated_cuft} cuft @ ${Math.round(derived.spec.rated_psi)} psi | ${derived.spec.water_liters} L @ ${Math.round(derived.spec.rated_bar)} bar) added to Dive Planner and Diver Tools.`, false);
       flashProfileStatus(`[SAVED CYLINDER: ${rawId}]`);
       if (idEl) idEl.value = "";
@@ -3896,51 +3969,74 @@
       return true;
     }
 
+    function refreshAfterCylinderMutation() {
+      populateAllCylinderDropdowns();
+      recomputeDashboard(false);
+      runAllUtilities();
+      renderCustomCylindersTable();
+    }
+
     function deleteBrowserCustomCylinder(cid) {
       const browserMap = getBrowserCustomCylinders();
-      if (!Object.prototype.hasOwnProperty.call(browserMap, cid)) return false;
+      if (!hasOwn(browserMap, cid)) return false;
       delete browserMap[cid];
       saveBrowserCustomCylinders(browserMap);
       const allAfter = getAllCylinders();
       appState.gases.forEach(g => {
-        if (!Object.prototype.hasOwnProperty.call(allAfter, g.cylinder_preset)) {
+        if (!hasOwn(allAfter, g.cylinder_preset)) {
           g.cylinder_preset = "AL80";
         }
       });
-      populateAllCylinderDropdowns();
-      recomputeDashboard();
-      runAllUtilities();
-      renderCustomCylindersTable();
+      refreshAfterCylinderMutation();
       showCylinderModalAlert(`[DELETED] Removed custom cylinder '${cid}'.`, false);
       flashProfileStatus(`[DELETED CYLINDER: ${cid}]`);
       return true;
     }
 
+    function normalizeProfileEntry(item, fallbackId, scenarioType, rawCfg, allCyls) {
+      const cfg = sanitizeImportedConfig(rawCfg, allCyls, true);
+      if (!cfg) return null;
+      const pid = String(item.profile_id || fallbackId).replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 64) || fallbackId;
+      const title = String(item.title || pid).trim().slice(0, 120) || pid;
+      return { profile_id: pid, title, scenario_type: scenarioType, config: cfg };
+    }
+
+    function upsertProfile(list, entry) {
+      const existingIdx = list.findIndex(p => p.profile_id === entry.profile_id);
+      if (existingIdx >= 0) list[existingIdx] = entry;
+      else list.unshift(entry);
+    }
+
     function getCustomProfiles() {
-      try {
-        const raw = safeStorageGet(CUSTOM_PROFILES_STORAGE_KEY, null);
-        if (!raw) return [];
-        const parsed = stripUnsafeKeys(JSON.parse(raw));
-        if (!Array.isArray(parsed)) return [];
-        const sanitized = [];
-        parsed.slice(0, 50).forEach((item, idx) => {
-          if (!item || typeof item !== "object") return;
-          const cfg = sanitizeImportedConfig(item.config);
-          if (!cfg) return;
-          const rawId = String(item.profile_id || ("custom-profile-" + (idx + 1))).replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 64);
-          const pid = rawId || ("custom-profile-" + (idx + 1));
-          const title = String(item.title || pid).trim().slice(0, 120) || pid;
-          sanitized.push({
-            profile_id: pid,
-            title,
-            scenario_type: String(item.scenario_type || "User Saved Dive Profile").slice(0, 80),
-            config: cfg
-          });
-        });
-        return sanitized;
-      } catch (e) {
-        return [];
+      const raw = safeStorageGet(CUSTOM_PROFILES_STORAGE_KEY, null);
+      const cylRaw = safeStorageGet(CUSTOM_CYLINDERS_STORAGE_KEY, null);
+      if (raw === _customProfilesCache.raw && cylRaw === _customProfilesCache.cylRaw) {
+        return _customProfilesCache.value.slice();
       }
+      const sanitized = [];
+      if (raw) {
+        try {
+          const parsed = stripUnsafeKeys(JSON.parse(raw));
+          if (Array.isArray(parsed)) {
+            const allCyls = getAllCylinders();
+            parsed.slice(0, 50).forEach((item, idx) => {
+              if (!item || typeof item !== "object") return;
+              const entry = normalizeProfileEntry(
+                item,
+                "custom-profile-" + (idx + 1),
+                String(item.scenario_type || "User Saved Dive Profile").slice(0, 80),
+                item.config,
+                allCyls
+              );
+              if (entry) sanitized.push(entry);
+            });
+          }
+        } catch (e) {
+          sanitized.length = 0;
+        }
+      }
+      _customProfilesCache = { raw, cylRaw, value: sanitized };
+      return sanitized.slice();
     }
 
     function saveCustomProfiles(list) {
@@ -3976,12 +4072,12 @@
       }, 3000);
     }
 
-    function populatePresetDropdown(selectedId) {
+    function populatePresetDropdown(selectedId, preloadedCustomList) {
       const sel = document.getElementById("preset-select");
       if (!sel) return;
       sel.innerHTML = "";
 
-      const customList = getCustomProfiles();
+      const customList = preloadedCustomList || getCustomProfiles();
       if (customList.length > 0) {
         const grpCustom = document.createElement("optgroup");
         grpCustom.label = "Saved Profiles";
@@ -4011,7 +4107,7 @@
 
     function buildConfigObjectFromCurrentUi() {
       const cfg = readCurrentConfig();
-      const gassesCopy = cfg.gases.map(g => ({ ...g }));
+      const gasesCopy = cfg.gases.map(g => ({ ...g }));
       return {
         dive_mode: cfg.diveMode,
         include_bailout: cfg.diveMode === "CCR",
@@ -4024,7 +4120,7 @@
         pressure_units: cfg.depthUnits === "meters" ? "bar" : "psi",
         setpoint_units: cfg.spUnits,
         elevation_ft: cfg.elevationFt,
-        water_type: cfg.waterType || "salt",
+        water_type: cfg.waterType,
         stop_size: cfg.stopSize,
         last_oc_stop: cfg.lastOcStop,
         last_ccr_stop: cfg.lastCcrStop,
@@ -4037,10 +4133,10 @@
         deco_rmv: cfg.decoRmv,
         ccr_setpoint_bottom: cfg.spBottom,
         ccr_setpoint_deco: cfg.spDeco,
-        segments: [{ depth: cfg.depth, time_min: cfg.bottomTime, gas_name: (gassesCopy[0] && gassesCopy[0].name) || "Mix" }],
-        oc_gases: cfg.diveMode === "OC" ? gassesCopy : [],
-        ccr_diluent: cfg.diveMode === "CCR" ? (gassesCopy[0] || null) : null,
-        bailout_gases: cfg.diveMode === "CCR" ? gassesCopy.slice(1) : []
+        segments: [{ depth: cfg.depth, time_min: cfg.bottomTime, gas_name: (gasesCopy[0] && gasesCopy[0].name) || "Mix" }],
+        oc_gases: cfg.diveMode === "OC" ? gasesCopy : [],
+        ccr_diluent: cfg.diveMode === "CCR" ? (gasesCopy[0] || null) : null,
+        bailout_gases: cfg.diveMode === "CCR" ? gasesCopy.slice(1) : []
       };
     }
 
@@ -4062,14 +4158,9 @@
         config: cfgObj
       };
 
-      const existingIdx = customList.findIndex(p => p.profile_id === slugId);
-      if (existingIdx >= 0) {
-        customList[existingIdx] = entry;
-      } else {
-        customList.unshift(entry);
-      }
+      upsertProfile(customList, entry);
       const persisted = saveCustomProfiles(customList);
-      populatePresetDropdown(slugId);
+      populatePresetDropdown(slugId, persisted ? customList : undefined);
       flashProfileStatus(persisted ? "[SAVED TO DROPDOWN]" : "[STORAGE UNAVAILABLE - NOT PERSISTED]", !persisted);
     }
 
@@ -4085,15 +4176,11 @@
       }
       const persisted = saveCustomProfiles(filtered);
       const fallbackId = (filtered[0] && filtered[0].profile_id) || (BENCHMARK_DATA.profiles[0] && BENCHMARK_DATA.profiles[0].profile_id);
-      populatePresetDropdown(fallbackId);
-      if (fallbackId) loadBenchmarkPreset(fallbackId);
+      const updatedList = persisted ? filtered : undefined;
+      populatePresetDropdown(fallbackId, updatedList);
+      if (fallbackId) loadBenchmarkPreset(fallbackId, updatedList);
       flashProfileStatus(persisted ? "[DELETED PROFILE]" : "[STORAGE UNAVAILABLE]", !persisted);
     }
-
-    const SAFETY_VERIFICATION_NOTICE =
-      'SAFETY & VERIFICATION NOTICE: Theoretical mathematical estimate only (not a certified dive computer or life-support system). ' +
-      'You MUST independently verify all outputs, confirm any dive plan or gas blend with a certified dive professional, instructor, or gas blender, ' +
-      'and physically analyze every cylinder (O2/He) before diving. Provided "AS IS" under Apache License 2.0 (see LICENSE, NOTICE, legal/terms.md); you assume all risk.';
 
     function buildExportPayload() {
       const customList = getCustomProfiles();
@@ -4131,13 +4218,13 @@
       if (!obj || typeof obj !== "object") return obj;
       const clean = {};
       Object.keys(obj).forEach(k => {
-        if (k === "__proto__" || k === "constructor" || k === "prototype") return;
+        if (UNSAFE_OBJECT_KEYS.has(k)) return;
         clean[k] = stripUnsafeKeys(obj[k]);
       });
       return clean;
     }
 
-    function sanitizeImportedGas(rawGas, fallbackRole) {
+    function sanitizeImportedGas(rawGas, fallbackRole, preloadedCyls) {
       if (!rawGas || typeof rawGas !== "object") return null;
       if (rawGas.enabled !== undefined && typeof rawGas.enabled !== "boolean") return null;
       const fO2 = asStrictFiniteNumber(rawGas.f_o2);
@@ -4147,8 +4234,8 @@
       }
       const allowedRoles = ["bottom", "travel", "deco", "diluent", "bailout"];
       const role = allowedRoles.includes(rawGas.role) ? rawGas.role : fallbackRole;
-      const allCyls = getAllCylinders();
-      const cyl = Object.prototype.hasOwnProperty.call(allCyls, rawGas.cylinder_preset)
+      const allCyls = preloadedCyls || getAllCylinders();
+      const cyl = hasOwn(allCyls, rawGas.cylinder_preset)
         ? rawGas.cylinder_preset
         : "AL80";
       const startPsi = asStrictFiniteNumber(rawGas.start_pressure_psi);
@@ -4169,14 +4256,15 @@
       };
     }
 
-    function sanitizeImportedConfig(rawCfg) {
+    function sanitizeImportedConfig(rawCfg, preloadedCyls, alreadyStripped = false) {
       if (!rawCfg || typeof rawCfg !== "object") return null;
-      const c = stripUnsafeKeys(rawCfg);
-      const diveMode = c.dive_mode === "CCR" ? "CCR" : (c.dive_mode === "OC" ? "OC" : null);
+      const c = alreadyStripped ? rawCfg : stripUnsafeKeys(rawCfg);
+      const diveMode = (c.dive_mode === "CCR" || c.dive_mode === "OC") ? c.dive_mode : null;
       if (!diveMode || !Array.isArray(c.segments) || !c.segments.length) return null;
       if (c.include_bailout !== undefined && typeof c.include_bailout !== "boolean") return null;
       if (c.o2_narcotic !== undefined && typeof c.o2_narcotic !== "boolean") return null;
       const depthUnits = c.depth_units === "meters" ? "meters" : "feet";
+      const defs = unitDefaults(depthUnits);
       const maxD = depthUnits === "feet" ? 1000 : 305;
       const seg0 = c.segments[0];
       const depth = asStrictFiniteNumber(seg0 && seg0.depth);
@@ -4184,19 +4272,20 @@
       if (!Number.isFinite(depth) || depth <= 0 || depth > maxD || !Number.isFinite(timeMin) || timeMin <= 0) {
         return null;
       }
-      const clampNum = (v, minV, maxV, defV) => {
+      const finiteInRangeOrDefault = (v, minV, maxV, defV) => {
         const n = asStrictFiniteNumber(v);
         return Number.isFinite(n) && n >= minV && n <= maxV ? n : defV;
       };
-      const gfLow = clampNum(c.gf_low, 1, 100, 30);
-      const gfHigh = Math.max(gfLow, clampNum(c.gf_high, 1, 100, 85));
+      const allCyls = preloadedCyls || getAllCylinders();
+      const gfLow = finiteInRangeOrDefault(c.gf_low, 1, 100, 30);
+      const gfHigh = Math.max(gfLow, finiteInRangeOrDefault(c.gf_high, 1, 100, 85));
       const ocGases = Array.isArray(c.oc_gases)
-        ? c.oc_gases.map(g => sanitizeImportedGas(g, "bottom")).filter(Boolean)
+        ? c.oc_gases.map(g => sanitizeImportedGas(g, "bottom", allCyls)).filter(Boolean)
         : [];
       const bailoutGases = Array.isArray(c.bailout_gases)
-        ? c.bailout_gases.map(g => sanitizeImportedGas(g, "bailout")).filter(Boolean)
+        ? c.bailout_gases.map(g => sanitizeImportedGas(g, "bailout", allCyls)).filter(Boolean)
         : [];
-      const ccrDil = c.ccr_diluent ? sanitizeImportedGas(c.ccr_diluent, "diluent") : null;
+      const ccrDil = c.ccr_diluent ? sanitizeImportedGas(c.ccr_diluent, "diluent", allCyls) : null;
       return {
         dive_mode: diveMode,
         include_bailout: c.include_bailout !== undefined ? c.include_bailout : true,
@@ -4208,20 +4297,20 @@
         volume_units: c.volume_units === "liters" ? "liters" : "cuft",
         pressure_units: c.pressure_units === "bar" ? "bar" : "psi",
         setpoint_units: c.setpoint_units === "BAR" ? "BAR" : "ATA",
-        elevation_ft: clampNum(c.elevation_ft, 0, 15000, 0),
+        elevation_ft: finiteInRangeOrDefault(c.elevation_ft, 0, 15000, 0),
         water_type: c.water_type === "fresh" ? "fresh" : "salt",
-        stop_size: clampNum(c.stop_size, 1, 50, depthUnits === "meters" ? 3 : 10),
-        last_oc_stop: clampNum(c.last_oc_stop, 1, 50, depthUnits === "meters" ? 3 : 10),
-        last_ccr_stop: clampNum(c.last_ccr_stop, 1, 50, depthUnits === "meters" ? 3 : 10),
-        min_stop_time_sec: Math.round(clampNum(c.min_stop_time_sec, 1, 60, 60)),
-        descent_rate: clampNum(c.descent_rate, 1, 200, depthUnits === "meters" ? 18 : 60),
-        ascent_rate: clampNum(c.ascent_rate, 1, 200, depthUnits === "meters" ? 9 : 30),
-        deco_ascent_rate: clampNum(c.deco_ascent_rate, 1, 200, depthUnits === "meters" ? 9 : 30),
-        surface_ascent_rate: clampNum(c.surface_ascent_rate, 1, 100, depthUnits === "meters" ? 3 : 10),
-        bottom_rmv: clampNum(c.bottom_rmv, 0.1, 100, depthUnits === "meters" ? 20.0 : 0.75),
-        deco_rmv: clampNum(c.deco_rmv, 0.1, 100, depthUnits === "meters" ? 16.0 : 0.60),
-        ccr_setpoint_bottom: clampNum(c.ccr_setpoint_bottom, 0.4, 1.6, 1.2),
-        ccr_setpoint_deco: clampNum(c.ccr_setpoint_deco, 0.4, 1.6, 1.3),
+        stop_size: finiteInRangeOrDefault(c.stop_size, 1, 50, defs.stop_size),
+        last_oc_stop: finiteInRangeOrDefault(c.last_oc_stop, 1, 50, defs.last_oc_stop),
+        last_ccr_stop: finiteInRangeOrDefault(c.last_ccr_stop, 1, 50, defs.last_ccr_stop),
+        min_stop_time_sec: Math.round(finiteInRangeOrDefault(c.min_stop_time_sec, 1, 60, 60)),
+        descent_rate: finiteInRangeOrDefault(c.descent_rate, 1, 200, defs.descent_rate),
+        ascent_rate: finiteInRangeOrDefault(c.ascent_rate, 1, 200, defs.ascent_rate),
+        deco_ascent_rate: finiteInRangeOrDefault(c.deco_ascent_rate, 1, 200, defs.deco_ascent_rate),
+        surface_ascent_rate: finiteInRangeOrDefault(c.surface_ascent_rate, 1, 100, defs.surface_ascent_rate),
+        bottom_rmv: finiteInRangeOrDefault(c.bottom_rmv, 0.1, 100, defs.bottom_rmv),
+        deco_rmv: finiteInRangeOrDefault(c.deco_rmv, 0.1, 100, defs.deco_rmv),
+        ccr_setpoint_bottom: finiteInRangeOrDefault(c.ccr_setpoint_bottom, 0.4, 1.6, 1.2),
+        ccr_setpoint_deco: finiteInRangeOrDefault(c.ccr_setpoint_deco, 0.4, 1.6, 1.3),
         segments: [{ depth, time_min: timeMin, gas_name: String((seg0 && seg0.gas_name) || "").slice(0, 64) }],
         oc_gases: ocGases,
         ccr_diluent: ccrDil,
@@ -4239,13 +4328,7 @@
       let importedCylinders = 0;
       if (parsed.custom_cylinders && typeof parsed.custom_cylinders === "object" && !Array.isArray(parsed.custom_cylinders)) {
         const browserMap = getBrowserCustomCylinders();
-        Object.keys(parsed.custom_cylinders).slice(0, 50).forEach(cid => {
-          const clean = sanitizeImportedCylinder(cid, parsed.custom_cylinders[cid]);
-          if (clean) {
-            browserMap[clean.id] = clean.spec;
-            importedCylinders += 1;
-          }
-        });
+        importedCylinders = mergeSanitizedCylinders(browserMap, parsed.custom_cylinders);
         if (importedCylinders > 0) {
           saveBrowserCustomCylinders(browserMap);
           populateAllCylinderDropdowns();
@@ -4254,22 +4337,19 @@
       }
 
       // 2. Import profiles
-      const incoming = Array.isArray(parsed.profiles) ? parsed.profiles : (parsed.config ? [parsed] : []);
+      let incoming = [];
+      if (Array.isArray(parsed.profiles)) incoming = parsed.profiles;
+      else if (parsed.config) incoming = [parsed];
+      const allCyls = getAllCylinders();
       const customList = getCustomProfiles();
       let firstId = null;
       let importedProfiles = 0;
       incoming.slice(0, 50).forEach((item, idx) => {
         const rawCfg = item && (item.config || (item.plan && item.plan.config));
-        const cfg = sanitizeImportedConfig(rawCfg);
-        if (!cfg) return;
-        const rawId = String(item.profile_id || ("imported-profile-" + (idx + 1))).replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 64);
-        const pid = rawId || ("imported-profile-" + (idx + 1));
-        if (!firstId) firstId = pid;
-        const title = String(item.title || pid).trim().slice(0, 120) || pid;
-        const newEntry = { profile_id: pid, title, scenario_type: "Imported Profile", config: cfg };
-        const existIdx = customList.findIndex(p => p.profile_id === pid);
-        if (existIdx >= 0) customList[existIdx] = newEntry;
-        else customList.unshift(newEntry);
+        const newEntry = normalizeProfileEntry(item, "imported-profile-" + (idx + 1), "Imported Profile", rawCfg, allCyls);
+        if (!newEntry) return;
+        if (!firstId) firstId = newEntry.profile_id;
+        upsertProfile(customList, newEntry);
         importedProfiles += 1;
       });
       if (importedProfiles > 0) {
@@ -4296,17 +4376,20 @@
             return;
           }
           if (summary.firstId) {
-            populatePresetDropdown(summary.firstId);
-            loadBenchmarkPreset(summary.firstId);
+            const refreshedProfiles = getCustomProfiles();
+            populatePresetDropdown(summary.firstId, refreshedProfiles);
+            loadBenchmarkPreset(summary.firstId, refreshedProfiles);
           } else {
-            recomputeDashboard();
+            recomputeDashboard(false);
             runAllUtilities();
           }
-          flashProfileStatus(
-            summary.importedCylinders > 0 && summary.importedProfiles > 0
-              ? "[IMPORTED PROFILES & CYLINDERS]"
-              : (summary.importedCylinders > 0 ? "[IMPORTED CYLINDERS]" : "[IMPORTED PROFILES]")
-          );
+          let importMsg = "[IMPORTED PROFILES]";
+          if (summary.importedCylinders > 0 && summary.importedProfiles > 0) {
+            importMsg = "[IMPORTED PROFILES & CYLINDERS]";
+          } else if (summary.importedCylinders > 0) {
+            importMsg = "[IMPORTED CYLINDERS]";
+          }
+          flashProfileStatus(importMsg);
         } catch (err) {
           flashProfileStatus("[JSON PARSE ERROR]", true);
         } finally {
@@ -4320,8 +4403,8 @@
       reader.readAsText(file);
     }
 
-    function loadBenchmarkPreset(profileId) {
-      const customList = getCustomProfiles();
+    function loadBenchmarkPreset(profileId, preloadedCustomList) {
+      const customList = preloadedCustomList || getCustomProfiles();
       const customMatch = customList.find(p => p.profile_id === profileId);
       const builtinMatch = BENCHMARK_DATA.profiles.find(p => p.profile_id === profileId);
       const item = customMatch || builtinMatch;
@@ -4372,34 +4455,45 @@
 
       if (c.dive_mode === "CCR") {
         const dil = c.ccr_diluent ? { ...c.ccr_diluent, role: "diluent" } : null;
-        const bos = (c.bailout_gases || []).map(g => ({ ...g, role: g.role === "diluent" ? "bailout" : (g.role || "bailout") }));
+        const bos = (c.bailout_gases || []).map(g => ({ ...g, role: (!g.role || g.role === "diluent") ? "bailout" : g.role }));
         appState.gases = [dil, ...bos].filter(Boolean);
       } else {
         appState.gases = (c.oc_gases || []).map(g => ({ ...g }));
       }
       renderGasInventoryTable();
-      recomputeDashboard();
+      recomputeDashboard(false);
       runAllUtilities();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       applyEffectiveTheme(currentThemeMode);
-      populateAllCylinderDropdowns();
       const sel = document.getElementById("preset-select");
       const customList = getCustomProfiles();
       const initialId = (customList[0] && customList[0].profile_id) ||
         (BENCHMARK_DATA.profiles[0] && BENCHMARK_DATA.profiles[0].profile_id);
-      populatePresetDropdown(initialId);
+      populateAllCylinderDropdowns(!initialId);
+      populatePresetDropdown(initialId, customList);
       sel.addEventListener("change", () => loadBenchmarkPreset(sel.value));
       if (initialId) {
-        loadBenchmarkPreset(initialId);
+        loadBenchmarkPreset(initialId, customList);
       } else {
-        renderGasInventoryTable();
-        recomputeDashboard();
+        recomputeDashboard(false);
         runAllUtilities();
       }
+      let lastChartWidth = 0;
+      let resizeRaf = 0;
       window.addEventListener("resize", () => {
-        if (appState.lastPlanResult) renderProfileSvg(appState.lastPlanResult, appState.depthUnits);
+        if (!appState.lastPlanResult) return;
+        const container = document.getElementById("profile-chart-container");
+        const width = container ? container.clientWidth : 0;
+        if (width && width === lastChartWidth) return;
+        if (!resizeRaf) {
+          resizeRaf = requestAnimationFrame(() => {
+            resizeRaf = 0;
+            lastChartWidth = width;
+            if (appState.lastPlanResult) renderProfileSvg(appState.lastPlanResult, appState.depthUnits);
+          });
+        }
       });
       document.addEventListener("keydown", evt => {
         if (evt.key === "Escape") {
