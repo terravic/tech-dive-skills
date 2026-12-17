@@ -2506,15 +2506,17 @@ def _solve_max_time_with_catalog(
             high_t = mid
 
     # 2. Binary search for Tank-Limited Max Bottom Time (including required deco gas if single tank)
-    low_g, high_g = 1.0, 240.0
-    max_gas_time = 1.0
-    for _ in range(18):
-        mid = 0.5 * (low_g + high_g)
-        if fits_single_tank(mid):
-            max_gas_time = mid
-            low_g = mid
-        else:
-            high_g = mid
+    max_gas_time = 0.0
+    if fits_single_tank(1.0):
+        low_g, high_g = 1.0, 240.0
+        max_gas_time = 1.0
+        for _ in range(18):
+            mid = 0.5 * (low_g + high_g)
+            if fits_single_tank(mid):
+                max_gas_time = mid
+                low_g = mid
+            else:
+                high_g = mid
 
     props = calculate_ead_end_mod_density(
         depth=depth,

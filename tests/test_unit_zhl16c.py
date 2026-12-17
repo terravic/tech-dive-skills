@@ -525,6 +525,27 @@ class TestZhl16cMathematics(unittest.TestCase):
         round_tripped = p.config_from_dict(oc_res["config"])
         self.assertEqual(round_tripped.dive_mode, "OC")
 
+    def test_impossible_single_tank_max_time_returns_zero(self) -> None:
+        # 3L_200 at 200 fsw has ~14.1 cuft usable (thirds) while even 1 min requires >30 cuft
+        mt = p.solve_max_time_at_depth(
+            depth=200.0,
+            f_o2=0.21,
+            f_he=0.0,
+            cylinder_preset="3L_200",
+            fill_pressure_psi=2900.0,
+            reserve_rule="thirds",
+        )
+        self.assertEqual(mt["tank_limited_max_bottom_time_min"], 0.0)
+
+        env = p.solve_max_depth_envelope(
+            cylinder_preset="3L_200",
+            fill_pressure_psi=2900.0,
+            f_o2=0.21,
+            f_he=0.0,
+            min_practical_bottom_time_min=1.0,
+        )
+        self.assertLess(env["ceilings"]["tank_volume_limit_for_min_time"], 150.0)
+
 
 if __name__ == "__main__":
     unittest.main()

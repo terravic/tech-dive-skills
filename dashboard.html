@@ -2082,7 +2082,7 @@
       let bottomGas, decoGases, relevantGases;
       if (scheduleMode === "CCR" || scheduleMode === "BAILOUT") {
         const diluent = enabledGases.find(g => g.role === "diluent") || enabledGases[0] || defaultDiluent;
-        const bailoutOnly = enabledGases.filter(g => g !== diluent);
+        const bailoutOnly = enabledGases.filter(g => g.role !== "diluent");
         decoGases = scheduleMode === "BAILOUT"
           ? (bailoutOnly.length ? bailoutOnly : enabledGases)
           : [diluent];
@@ -2691,33 +2691,49 @@
       const isFeet = cfg.depthUnits === "feet";
       const needsDoubles = cfg.depth >= (isFeet ? 130 : 40);
 
-      const newGases = [
-        {
-          name: formatGasName(fO2Best, fHeBest),
+      const isCcr = cfg.diveMode === "CCR";
+      const bestName = formatGasName(fO2Best, fHeBest);
+      const newGases = [];
+      if (isCcr) {
+        newGases.push({
+          name: `Diluent ${bestName}`,
           f_o2: fO2Best,
           f_he: fHeBest,
-          role: "bottom",
+          role: "diluent",
           max_po2: 1.40,
           switch_depth: cfg.depth,
-          cylinder_preset: needsDoubles ? "2xLP85" : "AL80",
-          start_pressure_psi: needsDoubles ? 2640 : 3000,
+          cylinder_preset: "3L_200",
+          start_pressure_psi: 2900,
           enabled: true
-        }
-      ];
+        });
+      }
+      newGases.push({
+        name: isCcr ? `Bailout ${bestName}` : bestName,
+        f_o2: fO2Best,
+        f_he: fHeBest,
+        role: isCcr ? "bailout" : "bottom",
+        max_po2: 1.40,
+        switch_depth: cfg.depth,
+        cylinder_preset: needsDoubles ? "2xLP85" : "AL80",
+        start_pressure_psi: needsDoubles ? 2640 : 3000,
+        enabled: true
+      });
 
+      const decoRole = isCcr ? "bailout" : "deco";
+      const decoPrefix = isCcr ? "Bailout " : "";
       if (fO2Best < 0.18) {
         newGases.push({
-          name: "EAN32", f_o2: 0.32, f_he: 0.0, role: "deco", max_po2: 1.40,
+          name: `${decoPrefix}EAN32`, f_o2: 0.32, f_he: 0.0, role: decoRole, max_po2: 1.40,
           switch_depth: isFeet ? 110 : 33, cylinder_preset: "AL80", start_pressure_psi: 3000, enabled: true
         });
       }
       if (cfg.depth >= (isFeet ? 100 : 30)) {
         newGases.push({
-          name: "EAN50", f_o2: 0.50, f_he: 0.0, role: "deco", max_po2: 1.60,
+          name: `${decoPrefix}EAN50`, f_o2: 0.50, f_he: 0.0, role: decoRole, max_po2: 1.60,
           switch_depth: isFeet ? 70 : 21, cylinder_preset: "AL80", start_pressure_psi: 3000, enabled: true
         });
         newGases.push({
-          name: "O2 100%", f_o2: 1.00, f_he: 0.0, role: "deco", max_po2: 1.60,
+          name: `${decoPrefix}O2 100%`, f_o2: 1.00, f_he: 0.0, role: decoRole, max_po2: 1.60,
           switch_depth: isFeet ? 20 : 6, cylinder_preset: "AL40", start_pressure_psi: 3000, enabled: true
         });
       }
@@ -3093,13 +3109,20 @@
       let tankMaxD = 0;
       const stepD = cfg.depthUnits === "feet" ? 10 : 3;
       const maxSearchD = cfg.depthUnits === "feet" ? 350 : 105;
-      for (let d = stepD * 2; d <= Math.min(maxSearchD, props.modWork + stepD); d += stepD) {
+      const gas10MinAt = d => {
         const pAmb = pSurf + d * kBar;
-        const gas10Min = cfg.bottomRmv * (pAmb / P0_BAR) * 10.0 + cfg.decoRmv * ((pAmb + pSurf) * 0.5 / P0_BAR) * (d / cfg.ascentRate);
-        if (gas10Min <= usableVol) tankMaxD = d;
+        return cfg.bottomRmv * (pAmb / P0_BAR) * 10.0 + cfg.decoRmv * ((pAmb + pSurf) * 0.5 / P0_BAR) * (d / cfg.ascentRate);
+      };
+      const loopLimit = Math.min(maxSearchD, props.modWork + stepD);
+      if (loopLimit < stepD * 2) {
+        if (props.modWork > 0 && gas10MinAt(props.modWork) <= usableVol) tankMaxD = props.modWork;
+      } else {
+        for (let d = stepD * 2; d <= loopLimit; d += stepD) {
+          if (gas10MinAt(d) <= usableVol) tankMaxD = d;
+        }
       }
 
-      const maxSafeD = Math.min(props.modWork, props.mnd, props.mdd52, tankMaxD || props.modWork);
+      const maxSafeD = Math.min(props.modWork, props.mnd, props.mdd52, tankMaxD);
       const densStatus = props.rhoDepth > 6.20
         ? "[CRITICAL > 6.2]"
         : (props.rhoDepth > 5.20 ? "[CAUTION > 5.2]" : "[NOMINAL]");

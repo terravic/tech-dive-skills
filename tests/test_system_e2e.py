@@ -1199,6 +1199,34 @@ class TestSystemEndToEnd(unittest.TestCase):
               1.01325, 1.01325 / 33.0, 10
             );
 
+            // 2G. Undersized tankMaxD=0 must NOT fall back to modWork; shallow MOD still works on full tank
+            ctx.loadBenchmarkPreset('SYNTH-OC-TRIMIX-200FT');
+            elements['input-rmv-bottom'].value = '1.5';
+            elements['u1-depth'].value = '60';
+            elements['u1-fo2'].value = '32';
+            elements['u1-fhe'].value = '0';
+            elements['u1-cylinder'].value = '3L_200';
+            elements['u1-max-po2'].value = '1.40';
+            elements['u1-max-end'].value = '100';
+            ctx.runUtilityModAndMaxDepth();
+            const u1TinyTankHtml = elements['u1-results-box'].innerHTML;
+
+            elements['input-rmv-bottom'].value = '0.75';
+            elements['u1-fo2'].value = '100';
+            elements['u1-fhe'].value = '0';
+            elements['u1-cylinder'].value = 'AL80';
+            elements['u1-max-po2'].value = '1.20';
+            ctx.runUtilityModAndMaxDepth();
+            const u1ShallowModHtml = elements['u1-results-box'].innerHTML;
+
+            // 2H. Switching OC -> CCR or clicking Auto Best Gas in CCR retains bottom bailout gas in cylinder_logistics
+            ctx.loadBenchmarkPreset('SYNTH-OC-TRIMIX-200FT');
+            ctx.setDiveMode('CCR');
+            const switchedBailout = ctx.executeSingleSchedule(ctx.readCurrentConfig(), 'BAILOUT');
+            ctx.autoSelectBestGasAndPlan();
+            const autoCcrCfg = ctx.readCurrentConfig();
+            const autoCcrBailout = ctx.executeSingleSchedule(autoCcrCfg, 'BAILOUT');
+
             process.stdout.write(JSON.stringify({
               storageInitOk,
               saveFailedGracefully,
@@ -1219,6 +1247,11 @@ class TestSystemEndToEnd(unittest.TestCase):
               boolGfAndEmptySw,
               sanitizedStoredIds: sanitizedStoredProfiles.map(x => x.profile_id),
               autoSwGasName: autoSwGas.name,
+              u1TinyTankHtml,
+              u1ShallowModHtml,
+              switchedBailoutBottomCyl: switchedBailout.cylinder_logistics.find(c => c.gas_name === 'Tx 18/45') || null,
+              autoCcrHasDiluent: autoCcrCfg.gases.some(g => g.role === 'diluent'),
+              autoCcrBailoutBottomUsed: autoCcrBailout.cylinder_logistics[0] ? autoCcrBailout.cylinder_logistics[0].volume_consumed : 0,
             }));
             """.replace("__SCRIPT_SRC__", json.dumps(script_src))
         )
@@ -1280,6 +1313,16 @@ class TestSystemEndToEnd(unittest.TestCase):
         self.assertEqual(len(out["boolGfAndEmptySw"]["oc_gases"]), 1)
         self.assertIsNone(out["boolGfAndEmptySw"]["oc_gases"][0]["switch_depth"])
         self.assertEqual(out["sanitizedStoredIds"], ["good1"])
+
+        # Regression: undersized tankMaxD=0 enforces 0.0 ft max safe depth; shallow MOD on full tank stays 6.6 ft
+        self.assertIn("<td><strong>0.0 ft</strong></td>", out["u1TinyTankHtml"])
+        self.assertIn("<td><strong>6.6 ft</strong></td>", out["u1ShallowModHtml"])
+
+        # Regression: OC->CCR switch and CCR Auto Best Gas preserve bottom bailout cylinder logistics
+        self.assertIsNotNone(out["switchedBailoutBottomCyl"])
+        self.assertGreater(out["switchedBailoutBottomCyl"]["volume_consumed"], 0.0)
+        self.assertTrue(out["autoCcrHasDiluent"])
+        self.assertGreater(out["autoCcrBailoutBottomUsed"], 0.0)
 
 
 if __name__ == "__main__":
