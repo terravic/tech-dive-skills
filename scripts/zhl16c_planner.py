@@ -249,6 +249,8 @@ def ambient_bar_to_depth(
     water_type: str = "salt",
 ) -> float:
     """Converts absolute ambient pressure in bar to gauge depth."""
+    p_amb_bar = _require_finite("p_amb_bar", p_amb_bar, "ERR_PRESSURE")
+    p_surf_bar = _require_finite("p_surf_bar", p_surf_bar, "ERR_PRESSURE")
     k = get_hydrostatic_gradient_bar(depth_units, water_type)
     return max(0.0, (p_amb_bar - p_surf_bar) / k)
 
@@ -275,6 +277,8 @@ def validate_gas_fractions(f_o2: float, f_he: float, label: str = "Gas") -> floa
 
 def format_gas_name(f_o2: float, f_he: float) -> str:
     """Formats standard gas name (e.g., Air, EAN32, O2 100%, Tx 18/45)."""
+    f_o2 = _require_finite("f_o2", f_o2, "ERR_GAS_FRACTIONS")
+    f_he = _require_finite("f_he", f_he, "ERR_GAS_FRACTIONS")
     o2_pct = round(f_o2 * 100)
     he_pct = round(f_he * 100)
     if he_pct > 0:
@@ -332,6 +336,12 @@ def alveolar_inert_pressures(
       Remaining pressure (P_amb - P_O2_loop) is filled by the inert gases of the diluent
       in proportion to their diluent ratio.
     """
+    p_amb_bar = _require_finite("p_amb_bar", p_amb_bar, "ERR_PRESSURE")
+    setpoint_bar = _require_finite("setpoint_bar", setpoint_bar, "ERR_SETPOINT")
+    if p_amb_bar < 0.0:
+        raise DivePlannerValidationError("ERR_PRESSURE", f"Ambient pressure must be >= 0, got {p_amb_bar}.")
+    if setpoint_bar < 0.0:
+        raise DivePlannerValidationError("ERR_SETPOINT", f"Setpoint pressure must be >= 0, got {setpoint_bar}.")
     f_n2 = validate_gas_fractions(f_o2, f_he)
     if dive_mode not in ("OC", "CCR"):
         raise DivePlannerValidationError("ERR_MODE", f"Unsupported dive_mode: '{dive_mode}'.")
@@ -715,6 +725,8 @@ def calculate_best_mix_for_depth(
     """Tool 2: Computes Best Nitrox, Best Trimix, and closest Standard Agency Mix for depth."""
     if not isinstance(o2_narcotic, bool):
         raise DivePlannerValidationError("ERR_TYPE", f"o2_narcotic must be a boolean, got {o2_narcotic!r}.")
+    if not isinstance(allow_helium, bool):
+        raise DivePlannerValidationError("ERR_TYPE", f"allow_helium must be a boolean, got {allow_helium!r}.")
     p_surf = surface_pressure_bar(elevation_ft)
     k = get_hydrostatic_gradient_bar(depth_units, water_type)
     if max_end is None:
@@ -990,6 +1002,25 @@ def _calculate_cylinder_fill_capacity_with_catalog(
     custom_rated_psi: Optional[float] = None,
     custom_water_liters: Optional[float] = None,
 ) -> Dict[str, Any]:
+    if custom_rated_cuft is not None:
+        custom_rated_cuft = _require_finite("custom_rated_cuft", custom_rated_cuft, "ERR_CYLINDER_SPEC")
+        if custom_rated_cuft <= 0.0:
+            raise DivePlannerValidationError(
+                "ERR_CYLINDER_SPEC", f"custom_rated_cuft must be > 0, got {custom_rated_cuft}."
+            )
+    if custom_rated_psi is not None:
+        custom_rated_psi = _require_finite("custom_rated_psi", custom_rated_psi, "ERR_CYLINDER_SPEC")
+        if custom_rated_psi <= 0.0:
+            raise DivePlannerValidationError(
+                "ERR_CYLINDER_SPEC", f"custom_rated_psi must be > 0, got {custom_rated_psi}."
+            )
+    if custom_water_liters is not None:
+        custom_water_liters = _require_finite("custom_water_liters", custom_water_liters, "ERR_CYLINDER_SPEC")
+        if custom_water_liters <= 0.0:
+            raise DivePlannerValidationError(
+                "ERR_CYLINDER_SPEC", f"custom_water_liters must be > 0, got {custom_water_liters}."
+            )
+
     if cylinder_preset in catalog:
         spec = catalog[cylinder_preset].copy()
     elif any(v is not None for v in (custom_rated_cuft, custom_rated_psi, custom_water_liters)):
@@ -1000,11 +1031,12 @@ def _calculate_cylinder_fill_capacity_with_catalog(
             f"Unknown cylinder preset '{cylinder_preset}'. Run 'cylinders --action list' to view available types or 'cylinders --action save' to add a custom cylinder.",
         )
 
-    if custom_rated_cuft is not None and custom_rated_cuft > 0:
+    if custom_rated_cuft is not None:
         spec["rated_cuft"] = custom_rated_cuft
-    if custom_rated_psi is not None and custom_rated_psi > 0:
+    if custom_rated_psi is not None:
         spec["rated_psi"] = custom_rated_psi
-    if custom_water_liters is not None and custom_water_liters > 0:
+        spec["rated_bar"] = custom_rated_psi * (P0_BAR / P0_PSI)
+    if custom_water_liters is not None:
         spec["water_liters"] = custom_water_liters
 
     if pressure_units == "psi":
@@ -1400,6 +1432,11 @@ class DiveConfig:
                     "ERR_DEPTH_TIME",
                     f"Segment {idx} has invalid depth ({d}) or time_min ({t}).",
                 )
+            if "gas_name" in seg and not isinstance(seg["gas_name"], str):
+                raise DivePlannerValidationError(
+                    "ERR_TYPE",
+                    f"Segment {idx} field 'gas_name' must be a string, got {seg['gas_name']!r}.",
+                )
 
         all_gases: List[GasMix] = list(self.oc_gases) + list(self.bailout_gases)
         if self.ccr_diluent is not None:
@@ -1780,7 +1817,8 @@ def _execute_single_schedule(
         diluent = cfg.ccr_diluent or GasMix(name="Diluent Tx 13/54", f_o2=0.13, f_he=0.54, role="diluent")
         deco_gases = [g for g in cfg.bailout_gases if g.enabled] if schedule_mode == "BAILOUT" else [diluent]
         if schedule_mode == "BAILOUT" and not deco_gases:
-            deco_gases = [g for g in cfg.oc_gases if g.enabled] if cfg.oc_gases else [
+            enabled_oc_fallback = [g for g in cfg.oc_gases if g.enabled]
+            deco_gases = enabled_oc_fallback if enabled_oc_fallback else [
                 GasMix(name="Bailout Tx 13/54", f_o2=0.13, f_he=0.54, role="bailout", max_po2=1.4, switch_depth=250.0 if cfg.depth_units == "feet" else 76.0),
                 *_standard_deco_gases(cfg.depth_units, role="bailout", name_prefix="Bailout "),
             ]
@@ -1932,7 +1970,7 @@ def _execute_single_schedule(
         seg_time = float(seg["time_min"])
         seg_gas_name = seg.get("gas_name")
         seg_gas = (
-            next((g for g in cfg.oc_gases if g.name == seg_gas_name), bottom_gas)
+            next((g for g in deco_gases if g.name == seg_gas_name), bottom_gas)
             if seg_gas_name and bottom_mode == "OC"
             else bottom_gas
         )
@@ -2353,6 +2391,7 @@ def _solve_max_time_with_catalog(
     depth_units: str,
     volume_units: str,
     comp1_variant: str,
+    o2_narcotic: bool = True,
 ) -> Dict[str, Any]:
     validate_gas_fractions(f_o2, f_he)
     _validate_unit_pair(depth_units, volume_units)
@@ -2522,6 +2561,7 @@ def _solve_max_time_with_catalog(
         depth=depth,
         f_o2=f_o2,
         f_he=f_he,
+        o2_narcotic=o2_narcotic,
         elevation_ft=elevation_ft,
         depth_units=depth_units,
     )
@@ -2562,6 +2602,7 @@ def solve_max_time_at_depth(
     volume_units: str = "cuft",
     comp1_variant: str = "1b",
     profiles_file: Optional[Path] = None,
+    o2_narcotic: bool = True,
 ) -> Dict[str, Any]:
     """Variant 3A: Solves for NDL, Tank-Limited Max Bottom Time, and CNS-Limited Bottom Time at depth."""
     return _solve_max_time_with_catalog(
@@ -2580,6 +2621,7 @@ def solve_max_time_at_depth(
         depth_units=depth_units,
         volume_units=volume_units,
         comp1_variant=comp1_variant,
+        o2_narcotic=o2_narcotic,
     )
 
 
@@ -2650,11 +2692,11 @@ def solve_max_depth_envelope(
     envelope_table: List[Dict[str, Any]] = []
     gas_volume_max_depth = 0.0
 
-    d_cur = step_d * 3
-    while d_cur <= max_search_d + 1e-6:
+    def _record_envelope_depth(eval_d: float, depth_digits: int = 0) -> None:
+        nonlocal gas_volume_max_depth
         t_info = _solve_max_time_with_catalog(
             catalog=catalog,
-            depth=d_cur,
+            depth=eval_d,
             f_o2=f_o2,
             f_he=f_he,
             cylinder_preset=cylinder_preset,
@@ -2668,21 +2710,28 @@ def solve_max_depth_envelope(
             depth_units=depth_units,
             volume_units=volume_units,
             comp1_variant="1b",
+            o2_narcotic=o2_narcotic,
         )
         if t_info["tank_limited_max_bottom_time_min"] >= min_practical_bottom_time_min:
-            gas_volume_max_depth = d_cur
+            gas_volume_max_depth = eval_d
         envelope_table.append({
-            "depth": round(d_cur, 0),
+            "depth": round(eval_d, depth_digits),
             "ndl_min": t_info["no_decompression_limit_min"],
             "max_tank_bottom_time_min": t_info["tank_limited_max_bottom_time_min"],
             "po2_ata": t_info["po2_at_depth_ata"],
             "end": t_info["end_at_depth"],
             "density_g_l": t_info["density_at_depth_g_l"],
-            "within_mod": d_cur <= mod_limit + 0.5,
-            "within_mnd": d_cur <= mnd_limit + 0.5,
+            "within_mod": eval_d <= mod_limit + 0.5,
+            "within_mnd": eval_d <= mnd_limit + 0.5,
             "within_density_5_2": t_info["density_at_depth_g_l"] <= 5.20,
         })
+
+    d_cur = step_d * 3
+    while d_cur <= max_search_d + 1e-6:
+        _record_envelope_depth(d_cur, depth_digits=0)
         d_cur += step_d
+    if not envelope_table and mod_limit > 0.0:
+        _record_envelope_depth(mod_limit, depth_digits=1)
 
     ceilings = {
         "MOD_PO2_LIMIT": mod_limit,
@@ -2857,16 +2906,18 @@ def _solve_what_if_with_catalog(
         })
 
     for gfl, gfh in gf_pairs:
-        record_scenario(f"GF {int(gfl)}/{int(gfh)} (All Gases)", replace(cfg, gf_low=gfl, gf_high=gfh), cfg.dive_mode)
+        gfl_val = _require_finite("gf_low", gfl, "ERR_GF_RANGE")
+        gfh_val = _require_finite("gf_high", gfh, "ERR_GF_RANGE")
+        record_scenario(f"GF {int(gfl_val)}/{int(gfh_val)} (All Gases)", replace(cfg, gf_low=gfl_val, gf_high=gfh_val), cfg.dive_mode)
 
     if include_lost_gas and cfg.dive_mode == "OC" and len(cfg.oc_gases) > 1:
-        for lost_g in cfg.oc_gases:
-            if lost_g.role != "deco":
+        for lost_idx, lost_g in enumerate(cfg.oc_gases):
+            if lost_g.role != "deco" or not lost_g.enabled:
                 continue
-            c_copy = replace(
-                cfg,
-                oc_gases=[replace(g, enabled=(g.name != lost_g.name)) for g in cfg.oc_gases],
-            )
+            rem_gases = [replace(g, enabled=(g.enabled and idx != lost_idx)) for idx, g in enumerate(cfg.oc_gases)]
+            if not any(g.enabled for g in rem_gases):
+                continue
+            c_copy = replace(cfg, oc_gases=rem_gases)
             record_scenario(f"Lost Deco Gas: {lost_g.name}", c_copy, "OC")
 
     return {
@@ -2958,6 +3009,7 @@ def solve_ccr_bailout_sizing(
 ) -> Dict[str, Any]:
     """Variant 3E: Computes CCR loop failure bailout schedule and recommends stage cylinders."""
     _validate_unit_pair(depth_units, volume_units)
+    validate_gas_fractions(diluent_f_o2, diluent_f_he, "CCR Diluent")
     defs = _unit_defaults(depth_units, volume_units)
     if bailout_bottom_rmv is None:
         bailout_bottom_rmv = defs["bailout_bottom_rmv"]
@@ -3076,6 +3128,10 @@ def config_from_dict(data: Dict[str, Any]) -> DiveConfig:
             "ERR_UNKNOWN_KEY",
             f"Undefined configuration key(s): {', '.join(unknown_top_keys)}.",
         )
+    if "dive_mode" not in data:
+        raise DivePlannerValidationError("ERR_MODE", "Missing required configuration key 'dive_mode'.")
+    if "segments" not in data:
+        raise DivePlannerValidationError("ERR_DEPTH_TIME", "Missing required configuration key 'segments'.")
 
     oc_raw = data.get("oc_gases", [])
     if not isinstance(oc_raw, list):
@@ -3136,7 +3192,7 @@ def _to_relative_path_str(p: Path) -> str:
 def _read_json_file(target_path: Path) -> Dict[str, Any]:
     """Reads and parses a JSON object file, propagating FileNotFoundError and raising ERR_MALFORMED_JSON otherwise."""
     try:
-        parsed = json.loads(target_path.read_text(encoding="utf-8"))
+        parsed = json.loads(target_path.read_text(encoding="utf-8-sig"))
     except FileNotFoundError:
         raise
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -3166,11 +3222,18 @@ def _write_text_atomic(target_path: Path, payload: str, prefix: Optional[str] = 
         suffix=".tmp",
         dir=str(target_path.parent),
     )
+    fh = None
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh = os.fdopen(fd, "w", encoding="utf-8")
+        with fh:
             fh.write(payload)
         os.replace(tmp_name, target_path)
     except BaseException:
+        if fh is None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
         try:
             os.unlink(tmp_name)
         except OSError:
@@ -3270,9 +3333,10 @@ def save_profile_to_store(
     rebuild_dashboard: bool = True,
 ) -> Dict[str, Any]:
     """Creates or updates a dive profile in the JSON profile store and refreshes dashboard.html."""
-    clean_id = profile_id.strip()
-    if not clean_id:
+    if not isinstance(profile_id, str) or not profile_id.strip():
         raise DivePlannerValidationError("ERR_PROFILE_ID", "profile_id cannot be empty.")
+    clean_id = profile_id.strip()
+    validated_cfg = config_from_dict(cfg_dict)
 
     target_path = profiles_file or DEFAULT_PROFILES_PATH
     try:
@@ -3286,26 +3350,21 @@ def save_profile_to_store(
         }
         profiles_list = raw["profiles"]
 
-    segs = cfg_dict.get("segments")
-    if not isinstance(segs, list) or not segs or not isinstance(segs[0], dict):
-        raise DivePlannerValidationError("ERR_DEPTH_TIME", "Profile config must include at least one valid segment.")
-    d_val = segs[0].get("depth", 150.0)
-    t_val = segs[0].get("time_min", 25.0)
-    d_unit = "ft" if cfg_dict.get("depth_units", "feet") == "feet" else "m"
-    mode_str = cfg_dict.get("dive_mode", "OC")
-    gfl = int(cfg_dict.get("gf_low", 30))
-    gfh = int(cfg_dict.get("gf_high", 85))
-    oc_g = cfg_dict.get("oc_gases", [])
-    diluent = cfg_dict.get("ccr_diluent")
-    if mode_str == "CCR" and diluent:
-        primary_gas_name = diluent.get("name", "CCR")
-    elif oc_g:
-        primary_gas_name = oc_g[0].get("name", "Mix")
+    d_val = float(validated_cfg.segments[0]["depth"])
+    t_val = float(validated_cfg.segments[0]["time_min"])
+    d_unit = "ft" if validated_cfg.depth_units == "feet" else "m"
+    mode_str = validated_cfg.dive_mode
+    gfl = int(validated_cfg.gf_low)
+    gfh = int(validated_cfg.gf_high)
+    if mode_str == "CCR" and validated_cfg.ccr_diluent is not None:
+        primary_gas_name = validated_cfg.ccr_diluent.name or "CCR"
+    elif validated_cfg.oc_gases:
+        primary_gas_name = validated_cfg.oc_gases[0].name or "Mix"
     else:
         primary_gas_name = "Mix"
     resolved_title = (
         title.strip()
-        if title and title.strip()
+        if isinstance(title, str) and title.strip()
         else f"{mode_str} {primary_gas_name} - {d_val:.0f} {d_unit} for {t_val:.0f} min (GF {gfl}/{gfh})"
     )
 
@@ -3341,19 +3400,22 @@ def delete_profile_from_store(
     rebuild_dashboard: bool = True,
 ) -> Dict[str, Any]:
     """Deletes a profile by profile_id from the JSON profile store and refreshes dashboard.html."""
+    if not isinstance(profile_id, str) or not profile_id.strip():
+        raise DivePlannerValidationError("ERR_PROFILE_ID", "profile_id cannot be empty.")
+    clean_id = profile_id.strip()
     target_path = profiles_file or DEFAULT_PROFILES_PATH
     raw, rel_str = _read_required_store(target_path)
     profiles = _extract_profiles_list(raw, target_path)
     before = len(profiles)
-    remaining = [p for p in profiles if p.get("profile_id") != profile_id]
+    remaining = [p for p in profiles if p.get("profile_id") != clean_id]
     if len(remaining) == before:
-        raise DivePlannerValidationError("ERR_PROFILE_ID", f"Profile ID '{profile_id}' not found in {rel_str}.")
+        raise DivePlannerValidationError("ERR_PROFILE_ID", f"Profile ID '{clean_id}' not found in {rel_str}.")
     raw["profiles"] = remaining
     dash_rebuilt = _commit_store(target_path, raw, rebuild_dashboard)
 
     return {
         "action": "deleted",
-        "profile_id": profile_id,
+        "profile_id": clean_id,
         "profiles_file": rel_str,
         "total_profiles": len(remaining),
         "dashboard_updated": dash_rebuilt,
@@ -3464,8 +3526,13 @@ def save_cylinder_to_store(
         }
 
     raw_custom = raw.get("custom_cylinders")
-    if not isinstance(raw_custom, dict):
+    if raw_custom is None:
         raw_custom = {}
+    elif not isinstance(raw_custom, dict):
+        raise DivePlannerValidationError(
+            "ERR_CYLINDER_SPEC",
+            f"'custom_cylinders' in {_to_relative_path_str(target_path)} must be a JSON object.",
+        )
     updated = clean_id in raw_custom
     raw_custom[clean_id] = spec
     raw["custom_cylinders"] = raw_custom
@@ -3857,6 +3924,7 @@ def _build_dive_config_from_cli_args(
             "ERR_CYLINDER_ID",
             f"Unknown cylinder preset '{bottom_cyl}'. Run 'cylinders --action list' to view available types or 'cylinders --action save' to add a custom cylinder.",
         )
+    validate_gas_fractions(args.f_o2, args.f_he, "Bottom Gas")
     bottom_fill_psi = float(args.fill_psi) if args.fill_psi is not None else float(catalog[bottom_cyl]["rated_psi"])
 
     gas_list: List[GasMix] = [
@@ -3914,14 +3982,16 @@ def _prepare_cli_dive_config(
     cfg.validate()
     auto_info: Optional[Dict[str, Any]] = None
     if args.auto_best_gas:
-        chosen_fill = (
-            float(args.fill_psi) if args.fill_psi is not None else float(catalog[cyl_arg]["rated_psi"])
-        ) if cyl_arg is not None else None
+        if args.fill_psi is not None:
+            chosen_fill: Optional[float] = float(args.fill_psi)
+        elif cyl_arg is not None:
+            chosen_fill = float(catalog[cyl_arg]["rated_psi"])
+        else:
+            chosen_fill = None
         auto_info = _apply_auto_best_gas(
             cfg, allow_helium=(not args.no_helium), bottom_cylinder=cyl_arg, bottom_fill_psi=chosen_fill
         )
-        if cyl_arg is not None:
-            cfg.validate()
+        cfg.validate()
     return cfg, catalog, auto_info
 
 
@@ -4118,6 +4188,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 0
 
         if args.subcommand == "what-if":
+            validate_gas_fractions(args.f_o2, args.f_he, "Bottom Gas")
             cfg = DiveConfig(
                 segments=[{"depth": args.depth, "time_min": args.time}],
                 oc_gases=[
@@ -4151,6 +4222,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 }
                 print(json.dumps(out, indent=2))
                 return 0
+            validate_gas_fractions(args.f_o2, 0.0, "Bottom Gas")
             d1 = DiveConfig(
                 segments=[{"depth": args.d1_depth, "time_min": args.d1_time}],
                 oc_gases=[GasMix(name=format_gas_name(args.f_o2, 0.0), f_o2=args.f_o2, f_he=0.0, role="bottom")],

@@ -546,6 +546,119 @@ class TestZhl16cMathematics(unittest.TestCase):
         )
         self.assertLess(env["ceilings"]["tank_volume_limit_for_min_time"], 150.0)
 
+    def test_p1_p2_boundary_parity_and_fail_closed_hardening(self) -> None:
+        # 1. NaN/Inf gas fractions raise ERR_GAS_FRACTIONS instead of ValueError/OverflowError
+        for bad_val in (float("nan"), float("inf")):
+            with self.assertRaises(p.DivePlannerValidationError) as ctx_fn:
+                p.format_gas_name(bad_val, 0.0)
+            self.assertEqual(ctx_fn.exception.code, "ERR_GAS_FRACTIONS")
+            with self.assertRaises(p.DivePlannerValidationError) as ctx_bs:
+                p.solve_ccr_bailout_sizing(depth=200.0, bottom_time_min=20.0, diluent_f_o2=bad_val)
+            self.assertEqual(ctx_bs.exception.code, "ERR_GAS_FRACTIONS")
+
+        # 2. Explicit invalid custom cylinder overrides fail closed (never silently fall back to AL80)
+        for kwargs in (
+            {"cylinder_preset": "UNKNOWN", "custom_rated_cuft": 0.0},
+            {"cylinder_preset": "AL80", "custom_rated_cuft": -50.0},
+            {"cylinder_preset": "AL80", "custom_rated_psi": float("nan")},
+            {"cylinder_preset": "AL80", "custom_water_liters": 0.0},
+        ):
+            with self.assertRaises(p.DivePlannerValidationError) as ctx_cyl:
+                p.calculate_cylinder_fill_capacity(**kwargs)  # type: ignore[arg-type]
+            self.assertEqual(ctx_cyl.exception.code, "ERR_CYLINDER_SPEC")
+
+        # 3. Shallow MOD (O2 100% @ 1.20 ATA -> 6.6 ft) evaluates mod_limit instead of returning 0.0 ft
+        o2_env = p.solve_max_depth_envelope(
+            cylinder_preset="AL80", fill_pressure_psi=3000.0, f_o2=1.0, f_he=0.0, max_po2_ata=1.20
+        )
+        self.assertEqual(o2_env["limiting_factor"], "MOD_PO2_LIMIT")
+        self.assertAlmostEqual(o2_env["max_safe_operating_depth"], 6.6, places=1)
+        self.assertEqual(len(o2_env["depth_time_envelope"]), 1)
+
+        # 4. solve_max_depth_envelope propagates o2_narcotic=False into envelope_table END rows
+        env_narc = p.solve_max_depth_envelope(f_o2=0.32, f_he=0.0, o2_narcotic=True)
+        env_non = p.solve_max_depth_envelope(f_o2=0.32, f_he=0.0, o2_narcotic=False)
+        self.assertGreater(env_narc["depth_time_envelope"][-1]["end"], env_non["depth_time_envelope"][-1]["end"])
+
+        # 5. config_from_dict enforces schema-required dive_mode and segments; DiveConfig validates gas_name type
+        with self.assertRaises(p.DivePlannerValidationError) as ctx_empty:
+            p.config_from_dict({})
+        self.assertEqual(ctx_empty.exception.code, "ERR_MODE")
+        with self.assertRaises(p.DivePlannerValidationError) as ctx_noseg:
+            p.config_from_dict({"dive_mode": "OC"})
+        self.assertEqual(ctx_noseg.exception.code, "ERR_DEPTH_TIME")
+        with self.assertRaises(p.DivePlannerValidationError) as ctx_gn:
+            p.config_from_dict({"dive_mode": "OC", "segments": [{"depth": 100, "time_min": 20, "gas_name": 123}]})
+        self.assertEqual(ctx_gn.exception.code, "ERR_TYPE")
+
+        # 6. Disabled gas referenced by segment gas_name is not breathed; CCR bailout fallback ignores disabled OC gases
+        cfg_dis_seg = p.DiveConfig(
+            segments=[{"depth": 100.0, "time_min": 15.0, "gas_name": "DisabledMix"}],
+            oc_gases=[
+                p.GasMix(name="EAN32", f_o2=0.32, f_he=0.0, role="bottom", enabled=True),
+                p.GasMix(name="DisabledMix", f_o2=0.50, f_he=0.0, role="deco", enabled=False),
+            ],
+        )
+        res_dis_seg = p.plan_dive(cfg_dis_seg)
+        self.assertTrue(all(s["gas_name"] == "EAN32" for s in res_dis_seg["primary_plan"]["steps"]))
+
+        cfg_ccr_dis_oc = p.DiveConfig(
+            dive_mode="CCR",
+            include_bailout=True,
+            segments=[{"depth": 150.0, "time_min": 20.0}],
+            oc_gases=[p.GasMix(name="DisabledOC", f_o2=0.21, f_he=0.0, role="bottom", enabled=False)],
+        )
+        res_ccr_dis_oc = p.plan_dive(cfg_ccr_dis_oc)
+        self.assertGreater(len(res_ccr_dis_oc["bailout_plan"]["cylinder_logistics"]), 0)
+
+        # 7. what-if rejects NaN gf_pairs with ERR_GF_RANGE and does not re-enable disabled gases
+        cfg_wi = p.DiveConfig(
+            segments=[{"depth": 150.0, "time_min": 20.0}],
+            oc_gases=[
+                p.GasMix(name="Tx 21/35", f_o2=0.21, f_he=0.35, role="bottom", enabled=True),
+                p.GasMix(name="EAN50", f_o2=0.50, f_he=0.0, role="deco", switch_depth=70.0, enabled=True),
+                p.GasMix(name="O2 100%", f_o2=1.00, f_he=0.0, role="deco", switch_depth=20.0, enabled=False),
+            ],
+        )
+        with self.assertRaises(p.DivePlannerValidationError) as ctx_wi_nan:
+            p.solve_what_if_comparison(cfg_wi, gf_pairs=[(float("nan"), 85.0)], include_lost_gas=False)
+        self.assertEqual(ctx_wi_nan.exception.code, "ERR_GF_RANGE")
+        wi_out = p.solve_what_if_comparison(cfg_wi, gf_pairs=[(30.0, 85.0)], include_lost_gas=True)
+        labels = [s["scenario"] for s in wi_out["scenarios"]]
+        self.assertIn("Lost Deco Gas: EAN50", labels)
+        self.assertNotIn("Lost Deco Gas: O2 100%", labels)
+        # Losing EAN50 must NOT re-enable O2 100% (deco time must be >= all-enabled-gases baseline)
+        self.assertGreaterEqual(wi_out["scenarios"][1]["total_deco_min"], wi_out["scenarios"][0]["total_deco_min"])
+
+        # 8. UTF-8 BOM JSON store parsing & store mutation validation parity
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bom_store = Path(tmpdir) / "bom_store.json"
+            bom_store.write_bytes(b'\xef\xbb\xbf{"profiles": []}')
+            self.assertEqual(p.list_saved_profiles(bom_store)["count"], 0)
+
+            # save_profile_to_store rejects invalid cfg_dict
+            with self.assertRaises(p.DivePlannerValidationError):
+                p.save_profile_to_store("bad-prof", {"dive_mode": "OC", "segments": [{"depth": "bad", "time_min": 20}]}, profiles_file=bom_store, rebuild_dashboard=False)
+            # delete_profile_from_store strips profile_id
+            p.save_profile_to_store("  trimmed-id  ", {"dive_mode": "OC", "segments": [{"depth": 100, "time_min": 20}]}, profiles_file=bom_store, rebuild_dashboard=False)
+            deleted = p.delete_profile_from_store("  trimmed-id  ", profiles_file=bom_store, rebuild_dashboard=False)
+            self.assertEqual(deleted["profile_id"], "trimmed-id")
+
+            # save_cylinder_to_store fails closed on corrupt non-dict custom_cylinders
+            bad_cyl_store = Path(tmpdir) / "corrupt_cyls.json"
+            bad_cyl_store.write_text('{"profiles": [], "custom_cylinders": []}', encoding="utf-8")
+            with self.assertRaises(p.DivePlannerValidationError) as ctx_corrupt:
+                p.save_cylinder_to_store("HP130", rated_cuft=130.0, rated_psi=3442.0, profiles_file=bad_cyl_store, rebuild_dashboard=False)
+            self.assertEqual(ctx_corrupt.exception.code, "ERR_CYLINDER_SPEC")
+
+        # 9. Boundary checks in ambient_bar_to_depth, alveolar_inert_pressures, calculate_best_mix_for_depth
+        with self.assertRaises(p.DivePlannerValidationError):
+            p.ambient_bar_to_depth(float("nan"))
+        with self.assertRaises(p.DivePlannerValidationError):
+            p.alveolar_inert_pressures(-1.0, 0.21, 0.0)
+        with self.assertRaises(p.DivePlannerValidationError):
+            p.calculate_best_mix_for_depth(100.0, allow_helium="false")  # type: ignore[arg-type]
+
 
 if __name__ == "__main__":
     unittest.main()

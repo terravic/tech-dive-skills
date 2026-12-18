@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke tests verifying CLI execution of all 10 subcommands and exit code conventions."""
+"""Smoke tests verifying CLI execution of all 12 subcommands and exit code conventions."""
 
 from __future__ import annotations
 
@@ -362,6 +362,43 @@ class TestCliSmoke(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc_probe.returncode, 0, msg=proc_probe.stderr)
+
+        # 7. NaN/Inf gas fractions fail closed with exit code 2 (not unhandled exit code 1)
+        for nan_cmd in (
+            ["--json", "plan", "--depth", "150", "--time", "20", "--f-o2", "nan"],
+            ["--json", "plan", "--depth", "150", "--time", "20", "--f-he", "inf"],
+            ["what-if", "--depth", "150", "--time", "20", "--f-o2", "nan"],
+            ["repetitive", "--f-o2", "nan"],
+            ["bailout-sizing", "--depth", "200", "--time", "20", "--f-o2", "nan"],
+        ):
+            with self.subTest(nan_cmd=nan_cmd):
+                proc_nan = self._run_cli(nan_cmd)
+                self.assertEqual(proc_nan.returncode, 2, msg=f"Expected rc=2 for {nan_cmd}: {proc_nan.stderr}")
+                self.assertIn("ERR_GAS_FRACTIONS", proc_nan.stderr)
+
+        # 8. --auto-best-gas preserves explicit --fill-psi even when --cylinder is omitted
+        proc_fill = self._run_cli([
+            "--json", "plan", "--depth", "150", "--time", "20", "--auto-best-gas", "--fill-psi", "2500",
+        ])
+        self.assertEqual(proc_fill.returncode, 0, msg=proc_fill.stderr)
+        fill_out = json.loads(proc_fill.stdout)
+        self.assertEqual(fill_out["primary_plan"]["cylinder_logistics"][0]["start_pressure_psi"], 2500.0)
+
+        # 9. UTF-8 BOM JSON input file succeeds; empty JSON object fails closed (rc=2)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            bom_in = Path(tmpdir) / "bom_plan.json"
+            bom_in.write_bytes(
+                b'\xef\xbb\xbf{"dive_mode": "OC", "segments": [{"depth": 100, "time_min": 20}]}'
+            )
+            proc_bom = self._run_cli(["--json", "plan", "--input-file", str(bom_in)])
+            self.assertEqual(proc_bom.returncode, 0, msg=proc_bom.stderr)
+            self.assertEqual(json.loads(proc_bom.stdout)["primary_plan"]["summary"]["max_depth"], 100.0)
+
+            empty_in = Path(tmpdir) / "empty_plan.json"
+            empty_in.write_text("{}", encoding="utf-8")
+            proc_empty = self._run_cli(["--json", "plan", "--input-file", str(empty_in)])
+            self.assertEqual(proc_empty.returncode, 2, msg=proc_empty.stderr)
+            self.assertIn("ERR_MODE", proc_empty.stderr)
 
 
 if __name__ == "__main__":

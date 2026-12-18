@@ -1324,6 +1324,256 @@ class TestSystemEndToEnd(unittest.TestCase):
         self.assertTrue(out["autoCcrHasDiluent"])
         self.assertGreater(out["autoCcrBailoutBottomUsed"], 0.0)
 
+    def test_dashboard_p1_p2_client_state_and_storage_failure_hardening(self) -> None:
+        html = (PROJECT_ROOT / "dashboard.html").read_text(encoding="utf-8")
+        node_bin = shutil.which("node")
+        self.assertIsNotNone(node_bin, msg="Node.js is required for client-side dashboard verification.")
+        m = re.search(r"<script>(.*?)</script>", html, re.S)
+        self.assertIsNotNone(m)
+        script_src = m.group(1)
+
+        harness = (
+            """
+            const vm = require('vm');
+            const SCRIPT = __SCRIPT_SRC__;
+            function makeEl(extra = {}) {
+              return Object.assign({
+                value: '',
+                innerHTML: '',
+                textContent: '',
+                style: {},
+                attrs: {},
+                children: [],
+                classList: {
+                  set: new Set(),
+                  toggle(cls, on) { if (on) this.set.add(cls); else this.set.delete(cls); },
+                },
+                setAttribute(k, v) { this.attrs[k] = String(v); },
+                getAttribute(k) { return this.attrs[k] !== undefined ? this.attrs[k] : null; },
+                removeAttribute(k) { delete this.attrs[k]; },
+                hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k); },
+                appendChild(ch) { this.children.push(ch); },
+                focus() {},
+              }, extra);
+            }
+
+            // 1. Storage write failure in custom cylinder modal & JSON import must fail closed
+            const denyEls = {
+              'cyl-input-id': makeEl({ value: 'HP130' }),
+              'cyl-input-name': makeEl({ value: 'HP130' }),
+              'cyl-input-cuft': makeEl({ value: '130' }),
+              'cyl-input-psi': makeEl({ value: '3442' }),
+              'cyl-modal-alert': makeEl(),
+              'profile-save-status': makeEl(),
+            };
+            const denyCtx = {
+              console, Math, Number, String, Boolean, Array, Object, Set, JSON, RegExp, Date,
+              Infinity, NaN, isNaN, isFinite,
+              setTimeout: () => {},
+              localStorage: {
+                getItem: () => null,
+                setItem: () => { throw new Error('QuotaExceededError'); },
+                removeItem: () => {},
+              },
+              window: { addEventListener: () => {}, matchMedia: () => ({ matches: false, addEventListener: () => {} }) },
+              document: {
+                documentElement: { setAttribute: () => {} },
+                getElementById: id => denyEls[id] || null,
+                querySelectorAll: () => [],
+                addEventListener: () => {},
+              },
+            };
+            vm.createContext(denyCtx);
+            vm.runInContext(SCRIPT, denyCtx);
+            const saveDenied = denyCtx.saveCustomCylinderFromModal();
+            const denyAlertHtml = denyEls['cyl-modal-alert'].innerHTML;
+            const denyInputKept = denyEls['cyl-input-id'].value;
+            const importDenied = denyCtx.applyImportedJsonPayload({
+              custom_cylinders: { HP130: { name: 'HP130', rated_cuft: 130, rated_psi: 3442 } },
+              profiles: [{ profile_id: 'p1', title: 'P1', config: { dive_mode: 'OC', segments: [{ depth: 100, time_min: 20 }] } }],
+            });
+
+            // 2. Interactive state tests: theme normalization, gas clamping, scheduleView sync, CCR/OC export, GAS_CRITICAL
+            const storage = { 'theme-preference': 'invalid-theme-value' };
+            const elements = {
+              'theme-btn-light': makeEl(),
+              'theme-btn-dark': makeEl(),
+              'theme-btn-system': makeEl(),
+              'mode-btn-oc': makeEl(),
+              'mode-btn-ccr': makeEl(),
+              'view-btn-ccr': makeEl(),
+              'view-btn-bailout': makeEl(),
+              'bailout-view-toggle': makeEl(),
+              'unit-btn-feet': makeEl(),
+              'unit-btn-meters': makeEl(),
+              'gas-inventory-tbody': makeEl(),
+              'input-profile-name': makeEl({ value: 'Test' }),
+              'input-depth': makeEl({ value: '200' }),
+              'input-time': makeEl({ value: '25' }),
+              'input-gf-low': makeEl({ value: '30' }),
+              'input-gf-high': makeEl({ value: '85' }),
+              'input-comp1': makeEl({ value: '1b' }),
+              'input-o2-narc': makeEl({ value: 'true' }),
+              'input-sp-bottom': makeEl({ value: '1.20' }),
+              'input-sp-deco': makeEl({ value: '1.30' }),
+              'input-sp-units': makeEl({ value: 'ATA' }),
+              'input-stop-size': makeEl({ value: '10' }),
+              'input-last-oc-stop': makeEl({ value: '10' }),
+              'input-last-ccr-stop': makeEl({ value: '10' }),
+              'input-min-stop-sec': makeEl({ value: '60' }),
+              'input-rmv-bottom': makeEl({ value: '0.75' }),
+              'input-rmv-deco': makeEl({ value: '0.60' }),
+              'input-rate-desc': makeEl({ value: '60' }),
+              'input-rate-asc': makeEl({ value: '30' }),
+              'input-rate-deco': makeEl({ value: '30' }),
+              'input-rate-surf': makeEl({ value: '10' }),
+              'input-elevation': makeEl({ value: '0' }),
+              'cyl-modal-alert': makeEl(),
+              'profile-save-status': makeEl(),
+              'custom-cylinders-tbody': makeEl(),
+              'cyl-input-id': makeEl({ value: 'HP130' }),
+              'cyl-input-name': makeEl({ value: 'HP130' }),
+              'cyl-input-cuft': makeEl({ value: '130' }),
+              'cyl-input-psi': makeEl({ value: '3442' }),
+            };
+            let appliedThemeAttr = '';
+            const ctx = {
+              console, Math, Number, String, Boolean, Array, Object, Set, JSON, RegExp, Date,
+              Infinity, NaN, isNaN, isFinite,
+              setTimeout: () => {},
+              localStorage: {
+                getItem: k => (Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null),
+                setItem: (k, v) => { storage[k] = String(v); },
+                removeItem: k => { delete storage[k]; },
+              },
+              window: { addEventListener: () => {}, matchMedia: () => ({ matches: false, addEventListener: () => {} }) },
+              document: {
+                documentElement: { setAttribute: (k, v) => { if (k === 'data-theme') appliedThemeAttr = v; } },
+                getElementById: id => elements[id] || null,
+                querySelectorAll: () => [],
+                addEventListener: () => {},
+                createElement: () => makeEl(),
+              },
+            };
+            vm.createContext(ctx);
+            vm.runInContext(SCRIPT, ctx);
+            ctx.recomputeDashboard = () => {};
+            ctx.runAllUtilities = () => {};
+
+            // 2A. Corrupted theme-preference normalizes to light with active button
+            ctx.applyEffectiveTheme(vm.runInContext('currentThemeMode', ctx));
+            const themeLightPressed = elements['theme-btn-light'].attrs['aria-pressed'];
+
+            // 2B. updateGasFraction clamps O2 >= 1% and O2+He <= 100%; updateGasField clamps negative switch_depth
+            ctx.updateGasFraction(0, 'f_o2', '0');
+            const clampedO2 = vm.runInContext('appState.gases[0].f_o2', ctx);
+            ctx.updateGasFraction(0, 'f_he', '100');
+            const sumAfter100He = vm.runInContext('appState.gases[0].f_o2 + appState.gases[0].f_he', ctx);
+            ctx.updateGasField(0, 'switch_depth', -15);
+            const clampedSw = vm.runInContext('appState.gases[0].switch_depth', ctx);
+
+            // 2C. CCR -> Bailout -> OC resets #view-btn-ccr / #view-btn-bailout aria-pressed
+            ctx.loadBenchmarkPreset('SYNTH-CCR-BAILOUT-250FT');
+            ctx.setScheduleView('bailout');
+            const boPressedBefore = elements['view-btn-bailout'].attrs['aria-pressed'];
+            ctx.setDiveMode('OC');
+            const ccrPressedAfterOc = elements['view-btn-ccr'].attrs['aria-pressed'];
+            const boPressedAfterOc = elements['view-btn-bailout'].attrs['aria-pressed'];
+
+            // 2D. OC->CCR and CCR->OC buildConfigObjectFromCurrentUi produce schema-valid roles
+            ctx.loadBenchmarkPreset('SYNTH-OC-TRIMIX-200FT');
+            ctx.setDiveMode('CCR');
+            const exportedCcrCfg = ctx.buildConfigObjectFromCurrentUi();
+            ctx.loadBenchmarkPreset('SYNTH-CCR-BAILOUT-250FT');
+            ctx.setDiveMode('OC');
+            const exportedOcCfg = ctx.buildConfigObjectFromCurrentUi();
+
+            // 2E. Deleting a custom cylinder reverts gas start_pressure_psi to AL80 rated_psi (3000)
+            ctx.saveCustomCylinderFromModal();
+            ctx.updateGasField(0, 'cylinder_preset', 'HP130');
+            const psiOnHp130 = vm.runInContext('appState.gases[0].start_pressure_psi', ctx);
+            ctx.deleteBrowserCustomCylinder('HP130');
+            const psiAfterDelete = vm.runInContext('appState.gases[0].start_pressure_psi', ctx);
+
+            // 2F. BAILOUT with all gases disabled still populates cylinder_logistics; >85% deco/bailout emits GAS_CRITICAL
+            const allDisabledBailout = ctx.executeSingleSchedule({
+              ...ctx.readCurrentConfig(),
+              diveMode: 'CCR',
+              gases: [{ name: 'Disabled', f_o2: 0.21, f_he: 0.0, role: 'bailout', max_po2: 1.4, cylinder_preset: 'AL80', start_pressure_psi: 3000, enabled: false }],
+            }, 'BAILOUT');
+            const exhaustedBailout = ctx.executeSingleSchedule({
+              ...ctx.readCurrentConfig(),
+              diveMode: 'CCR',
+              depth: 200,
+              bottomTime: 25,
+              gases: [
+                { name: 'Diluent', f_o2: 0.13, f_he: 0.54, role: 'diluent', max_po2: 1.4, cylinder_preset: '3L_200', start_pressure_psi: 2900, enabled: true },
+                { name: 'Bailout Tiny', f_o2: 0.18, f_he: 0.45, role: 'bailout', max_po2: 1.4, switch_depth: 200, cylinder_preset: '3L_200', start_pressure_psi: 2900, enabled: true },
+              ],
+            }, 'BAILOUT');
+
+            process.stdout.write(JSON.stringify({
+              saveDenied,
+              denyAlertHtml,
+              denyInputKept,
+              importDenied,
+              appliedThemeAttr,
+              themeLightPressed,
+              clampedO2,
+              sumAfter100He,
+              clampedSw,
+              boPressedBefore,
+              ccrPressedAfterOc,
+              boPressedAfterOc,
+              exportedCcrCfg,
+              exportedOcCfg,
+              psiOnHp130,
+              psiAfterDelete,
+              allDisabledBailoutCyls: allDisabledBailout.cylinder_logistics.length,
+              exhaustedBailoutWarnings: exhaustedBailout.warnings,
+            }));
+            """.replace("__SCRIPT_SRC__", json.dumps(script_src))
+        )
+
+        proc = subprocess.run([node_bin], input=harness, capture_output=True, text=True, encoding="utf-8", check=False)
+        self.assertEqual(proc.returncode, 0, msg=f"Node verification failed: {proc.stderr}")
+        out = json.loads(proc.stdout)
+
+        # Storage write failures fail closed
+        self.assertFalse(out["saveDenied"])
+        self.assertIn("STORAGE UNAVAILABLE", out["denyAlertHtml"])
+        self.assertEqual(out["denyInputKept"], "HP130")
+        self.assertTrue(out["importDenied"]["storageFailed"])
+        self.assertEqual(out["importDenied"]["importedCylinders"], 0)
+        self.assertEqual(out["importDenied"]["importedProfiles"], 0)
+
+        # Theme normalization & gas clamping
+        self.assertEqual(out["appliedThemeAttr"], "light")
+        self.assertEqual(out["themeLightPressed"], "true")
+        self.assertGreaterEqual(out["clampedO2"], 0.01)
+        self.assertLessEqual(out["sumAfter100He"], 1.0001)
+        self.assertEqual(out["clampedSw"], 0)
+
+        # Schedule view toggle aria-pressed sync
+        self.assertEqual(out["boPressedBefore"], "true")
+        self.assertEqual(out["ccrPressedAfterOc"], "true")
+        self.assertEqual(out["boPressedAfterOc"], "false")
+
+        # Exported OC/CCR configs conform to schema and round-trip cleanly through Python config_from_dict
+        self.assertEqual(out["exportedCcrCfg"]["ccr_diluent"]["role"], "diluent")
+        self.assertGreaterEqual(len(out["exportedCcrCfg"]["bailout_gases"]), 3)
+        self.assertTrue(all(g["role"] in ("bottom", "travel", "deco") for g in out["exportedOcCfg"]["oc_gases"]))
+        p.config_from_dict(out["exportedCcrCfg"])
+        p.config_from_dict(out["exportedOcCfg"])
+
+        # Deleted custom cylinder resets start_pressure_psi to AL80 rated_psi
+        self.assertEqual(out["psiOnHp130"], 3442)
+        self.assertEqual(out["psiAfterDelete"], 3000)
+
+        # Bailout all-disabled fallback & GAS_CRITICAL warning
+        self.assertEqual(out["allDisabledBailoutCyls"], 1)
+        self.assertTrue(any("GAS_CRITICAL" in w for w in out["exhaustedBailoutWarnings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

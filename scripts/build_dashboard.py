@@ -77,8 +77,14 @@ def load_precomputed_benchmarks() -> Dict[str, Any]:
     catalog.update(custom_cylinders)
     computed_profiles: List[Dict[str, Any]] = []
 
-    for item in raw.get("profiles", []):
-        cfg = planner.config_from_dict(item["config"])
+    for idx, item in enumerate(planner._extract_profiles_list(raw, profiles_path)):
+        raw_cfg = item.get("config")
+        if not isinstance(raw_cfg, dict):
+            raise planner.DivePlannerValidationError(
+                "ERR_MALFORMED_JSON",
+                f"profiles[{idx}].config in {planner._to_relative_path_str(profiles_path)} must be a JSON object.",
+            )
+        cfg = planner.config_from_dict(raw_cfg)
         plan_res = planner._plan_dive_with_catalog(cfg, catalog=catalog)
         plan_res.pop("_final_n2_raw", None)
         plan_res.pop("_final_he_raw", None)
@@ -1855,18 +1861,22 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
     // Theme Management (Light, Dark, System)
     // -----------------------------------------------------------------------
     const mediaDark = window.matchMedia("(prefers-color-scheme: dark)");
-    let currentThemeMode = safeStorageGet("theme-preference", "light") || "light";
+    function normalizeThemeMode(mode) {
+      return (mode === "dark" || mode === "system") ? mode : "light";
+    }
+    let currentThemeMode = normalizeThemeMode(safeStorageGet("theme-preference", "light"));
 
     function applyEffectiveTheme(mode) {
-      let effective = mode;
-      if (mode === "system") {
+      const validMode = normalizeThemeMode(mode);
+      let effective = validMode;
+      if (validMode === "system") {
         effective = mediaDark.matches ? "dark" : "light";
       }
       document.documentElement.setAttribute("data-theme", effective);
       ["light", "dark", "system"].forEach(m => {
         const btn = document.getElementById("theme-btn-" + m);
         if (btn) {
-          const isActive = (m === mode);
+          const isActive = (m === validMode);
           btn.classList.toggle("active", isActive);
           btn.setAttribute("aria-pressed", isActive ? "true" : "false");
         }
@@ -1874,9 +1884,10 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
     }
 
     function setThemeMode(mode) {
-      currentThemeMode = mode;
-      safeStorageSet("theme-preference", mode);
-      applyEffectiveTheme(mode);
+      const validMode = normalizeThemeMode(mode);
+      currentThemeMode = validMode;
+      safeStorageSet("theme-preference", validMode);
+      applyEffectiveTheme(validMode);
     }
 
     mediaDark.addEventListener("change", () => {
@@ -2190,7 +2201,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         const diluent = enabledGases.find(g => g.role === "diluent") || enabledGases[0] || defaultDiluent;
         const bailoutOnly = enabledGases.filter(g => g.role !== "diluent");
         decoGases = scheduleMode === "BAILOUT"
-          ? (bailoutOnly.length ? bailoutOnly : enabledGases)
+          ? (bailoutOnly.length ? bailoutOnly : (enabledGases.length ? enabledGases : [diluent]))
           : [diluent];
         bottomGas = diluent;
         relevantGases = scheduleMode === "CCR" ? [diluent] : decoGases;
@@ -2483,6 +2494,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
           warnings.push(`GAS_RESERVE_WARNING: ${g.name} uses ${pctUsed.toFixed(1)}% of ${g.cylinder_preset} (exceeds 66.7% Rule of Thirds).`);
         } else if (pctUsed > 85.0) {
           status = "CRITICAL_LOW";
+          warnings.push(`GAS_CRITICAL: ${g.name} uses ${pctUsed.toFixed(1)}% of ${g.cylinder_preset}.`);
         }
         return {
           gas_name: g.name,
@@ -2618,6 +2630,12 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         if (spec && Number.isFinite(spec.rated_psi)) {
           appState.gases[idx].start_pressure_psi = spec.rated_psi;
         }
+      } else if (field === "switch_depth") {
+        const swNum = asStrictFiniteNumber(val);
+        appState.gases[idx][field] = Number.isFinite(swNum) ? Math.max(0, swNum) : null;
+        if (val !== null && (!Number.isFinite(swNum) || swNum < 0)) {
+          renderGasInventoryTable();
+        }
       } else {
         appState.gases[idx][field] = val;
       }
@@ -2625,11 +2643,19 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
     }
 
     function updateGasFraction(idx, field, pctVal) {
-      const v = Math.min(100, Math.max(0, Number(pctVal) || 0)) / 100.0;
-      appState.gases[idx][field] = v;
-      if (appState.gases[idx].f_o2 + appState.gases[idx].f_he > 1.0) {
-        if (field === "f_o2") appState.gases[idx].f_he = Math.max(0, 1.0 - v);
-        else appState.gases[idx].f_o2 = Math.max(0.05, 1.0 - v);
+      const rawPct = asStrictFiniteNumber(pctVal);
+      if (field === "f_o2") {
+        const o2 = Math.min(100, Math.max(1, Number.isFinite(rawPct) ? rawPct : 21)) / 100.0;
+        appState.gases[idx].f_o2 = o2;
+        if (o2 + appState.gases[idx].f_he > 1.0) {
+          appState.gases[idx].f_he = Math.max(0, Number((1.0 - o2).toFixed(4)));
+        }
+      } else {
+        const he = Math.min(99, Math.max(0, Number.isFinite(rawPct) ? rawPct : 0)) / 100.0;
+        appState.gases[idx].f_he = he;
+        if (appState.gases[idx].f_o2 + he > 1.0) {
+          appState.gases[idx].f_o2 = Math.max(0.01, Number((1.0 - he).toFixed(4)));
+        }
       }
       appState.gases[idx].name = formatGasName(appState.gases[idx].f_o2, appState.gases[idx].f_he);
       renderGasInventoryTable();
@@ -2652,6 +2678,21 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       recomputeDashboard();
     }
 
+    function syncScheduleViewState(view) {
+      const resolved = view === "bailout" ? "bailout" : "primary";
+      appState.scheduleView = resolved;
+      const btnCcr = document.getElementById("view-btn-ccr");
+      const btnBo = document.getElementById("view-btn-bailout");
+      if (btnCcr) {
+        btnCcr.classList.toggle("active", resolved === "primary");
+        btnCcr.setAttribute("aria-pressed", resolved === "primary" ? "true" : "false");
+      }
+      if (btnBo) {
+        btnBo.classList.toggle("active", resolved === "bailout");
+        btnBo.setAttribute("aria-pressed", resolved === "bailout" ? "true" : "false");
+      }
+    }
+
     function setDiveMode(mode) {
       appState.diveMode = mode;
       const btnOc = document.getElementById("mode-btn-oc");
@@ -2661,18 +2702,12 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       btnCcr.classList.toggle("active", mode === "CCR");
       btnCcr.setAttribute("aria-pressed", mode === "CCR" ? "true" : "false");
       document.getElementById("bailout-view-toggle").style.display = mode === "CCR" ? "inline-flex" : "none";
-      if (mode === "OC") appState.scheduleView = "primary";
+      if (mode === "OC") syncScheduleViewState("primary");
       recomputeDashboard();
     }
 
     function setScheduleView(view) {
-      appState.scheduleView = view;
-      const btnCcr = document.getElementById("view-btn-ccr");
-      const btnBo = document.getElementById("view-btn-bailout");
-      btnCcr.classList.toggle("active", view === "primary");
-      btnCcr.setAttribute("aria-pressed", view === "primary" ? "true" : "false");
-      btnBo.classList.toggle("active", view === "bailout");
-      btnBo.setAttribute("aria-pressed", view === "bailout" ? "true" : "false");
+      syncScheduleViewState(view);
       recomputeDashboard();
     }
 
@@ -4089,7 +4124,12 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       }
       const browserMap = getBrowserCustomCylinders();
       browserMap[rawId] = derived.spec;
-      saveBrowserCustomCylinders(browserMap);
+      const persisted = saveBrowserCustomCylinders(browserMap);
+      if (!persisted) {
+        showCylinderModalAlert("[STORAGE UNAVAILABLE] Browser localStorage is blocked or full; custom cylinder could not be saved.", true);
+        flashProfileStatus("[STORAGE UNAVAILABLE]", true);
+        return false;
+      }
       refreshAfterCylinderMutation();
       showCylinderModalAlert(`[SAVED] '${rawId}' (${derived.spec.rated_cuft} cuft @ ${Math.round(derived.spec.rated_psi)} psi | ${derived.spec.water_liters} L @ ${Math.round(derived.spec.rated_bar)} bar) added to Dive Planner and Diver Tools.`, false);
       flashProfileStatus(`[SAVED CYLINDER: ${rawId}]`);
@@ -4109,11 +4149,18 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       const browserMap = getBrowserCustomCylinders();
       if (!hasOwn(browserMap, cid)) return false;
       delete browserMap[cid];
-      saveBrowserCustomCylinders(browserMap);
+      const persisted = saveBrowserCustomCylinders(browserMap);
+      if (!persisted) {
+        showCylinderModalAlert("[STORAGE UNAVAILABLE] Browser localStorage is blocked; custom cylinder could not be deleted.", true);
+        flashProfileStatus("[STORAGE UNAVAILABLE]", true);
+        return false;
+      }
       const allAfter = getAllCylinders();
+      const al80Psi = (allAfter["AL80"] && Number.isFinite(allAfter["AL80"].rated_psi)) ? allAfter["AL80"].rated_psi : 3000;
       appState.gases.forEach(g => {
         if (!hasOwn(allAfter, g.cylinder_preset)) {
           g.cylinder_preset = "AL80";
+          g.start_pressure_psi = al80Psi;
         }
       });
       refreshAfterCylinderMutation();
@@ -4237,6 +4284,30 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
     function buildConfigObjectFromCurrentUi() {
       const cfg = readCurrentConfig();
       const gasesCopy = cfg.gases.map(g => ({ ...g }));
+      let ocGases = [];
+      let ccrDiluent = null;
+      let bailoutGases = [];
+      let segGasName = "Mix";
+      if (cfg.diveMode === "CCR") {
+        const dilIdx = gasesCopy.findIndex(g => g.role === "diluent");
+        if (dilIdx >= 0) {
+          ccrDiluent = { ...gasesCopy[dilIdx], role: "diluent" };
+          bailoutGases = gasesCopy
+            .filter((_, i) => i !== dilIdx)
+            .map(g => ({ ...g, role: g.role === "diluent" ? "bailout" : (g.role || "bailout") }));
+        } else if (gasesCopy.length > 0) {
+          ccrDiluent = { ...gasesCopy[0], role: "diluent" };
+          bailoutGases = gasesCopy.map(g => ({ ...g, role: g.role === "diluent" ? "bailout" : (g.role || "bailout") }));
+        }
+        segGasName = (ccrDiluent && ccrDiluent.name) || "Mix";
+      } else {
+        const allowedOcRoles = ["bottom", "travel", "deco"];
+        ocGases = gasesCopy.map((g, idx) => ({
+          ...g,
+          role: allowedOcRoles.includes(g.role) ? g.role : (idx === 0 ? "bottom" : "deco")
+        }));
+        segGasName = (ocGases[0] && ocGases[0].name) || "Mix";
+      }
       return {
         dive_mode: cfg.diveMode,
         include_bailout: cfg.diveMode === "CCR",
@@ -4262,10 +4333,10 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         deco_rmv: cfg.decoRmv,
         ccr_setpoint_bottom: cfg.spBottom,
         ccr_setpoint_deco: cfg.spDeco,
-        segments: [{ depth: cfg.depth, time_min: cfg.bottomTime, gas_name: (gasesCopy[0] && gasesCopy[0].name) || "Mix" }],
-        oc_gases: cfg.diveMode === "OC" ? gasesCopy : [],
-        ccr_diluent: cfg.diveMode === "CCR" ? (gasesCopy[0] || null) : null,
-        bailout_gases: cfg.diveMode === "CCR" ? gasesCopy.slice(1) : []
+        segments: [{ depth: cfg.depth, time_min: cfg.bottomTime, gas_name: segGasName }],
+        oc_gases: ocGases,
+        ccr_diluent: ccrDiluent,
+        bailout_gases: bailoutGases
       };
     }
 
@@ -4455,13 +4526,18 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
 
       // 1. Import custom cylinders FIRST so imported profiles referencing them resolve cleanly
       let importedCylinders = 0;
+      let storageFailed = false;
       if (parsed.custom_cylinders && typeof parsed.custom_cylinders === "object" && !Array.isArray(parsed.custom_cylinders)) {
         const browserMap = getBrowserCustomCylinders();
         importedCylinders = mergeSanitizedCylinders(browserMap, parsed.custom_cylinders);
         if (importedCylinders > 0) {
-          saveBrowserCustomCylinders(browserMap);
-          populateAllCylinderDropdowns();
-          renderCustomCylindersTable();
+          if (saveBrowserCustomCylinders(browserMap)) {
+            populateAllCylinderDropdowns();
+            renderCustomCylindersTable();
+          } else {
+            storageFailed = true;
+            importedCylinders = 0;
+          }
         }
       }
 
@@ -4482,9 +4558,13 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         importedProfiles += 1;
       });
       if (importedProfiles > 0) {
-        saveCustomProfiles(customList);
+        if (!saveCustomProfiles(customList)) {
+          storageFailed = true;
+          importedProfiles = 0;
+          firstId = null;
+        }
       }
-      return { importedProfiles, importedCylinders, firstId };
+      return { importedProfiles, importedCylinders, firstId, storageFailed };
     }
 
     function importProfilesJson(event) {
@@ -4500,6 +4580,10 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
         try {
           const parsed = JSON.parse(evt.target.result);
           const summary = applyImportedJsonPayload(parsed);
+          if (summary.storageFailed && !summary.importedProfiles && !summary.importedCylinders) {
+            flashProfileStatus("[STORAGE UNAVAILABLE - NOT PERSISTED]", true);
+            return;
+          }
           if (!summary.importedProfiles && !summary.importedCylinders) {
             flashProfileStatus("[NO VALID PROFILES OR CYLINDERS FOUND]", true);
             return;
@@ -4513,12 +4597,14 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
             runAllUtilities();
           }
           let importMsg = "[IMPORTED PROFILES]";
-          if (summary.importedCylinders > 0 && summary.importedProfiles > 0) {
+          if (summary.storageFailed) {
+            importMsg = "[PARTIAL IMPORT - STORAGE UNAVAILABLE]";
+          } else if (summary.importedCylinders > 0 && summary.importedProfiles > 0) {
             importMsg = "[IMPORTED PROFILES & CYLINDERS]";
           } else if (summary.importedCylinders > 0) {
             importMsg = "[IMPORTED CYLINDERS]";
           }
-          flashProfileStatus(importMsg);
+          flashProfileStatus(importMsg, summary.storageFailed);
         } catch (err) {
           flashProfileStatus("[JSON PARSE ERROR]", true);
         } finally {
@@ -4559,6 +4645,7 @@ def generate_dashboard_html(benchmarks: Dict[str, Any]) -> str:
       btnCcr.classList.toggle("active", c.dive_mode === "CCR");
       btnCcr.setAttribute("aria-pressed", c.dive_mode === "CCR" ? "true" : "false");
       document.getElementById("bailout-view-toggle").style.display = c.dive_mode === "CCR" ? "inline-flex" : "none";
+      syncScheduleViewState("primary");
       applyUnitLabelsAndConvertTools(prevDepthUnits, c.depth_units);
 
       document.getElementById("input-depth").value = c.segments[0].depth;

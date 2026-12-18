@@ -38,7 +38,7 @@ All calculations are executed through the deterministic Python CLI engine at `sc
 When a user submits a dive planning or gas calculation request:
 
 1. **Classify the Request**:
-   Identify which of the CLI subcommands in `scripts/zhl16c_planner.py` matches the user's intent (`plan`, `max-depth`, `max-time`, `rock-bottom`, `what-if`, `repetitive`, `bailout-sizing`, `best-mix`, `gas-tools`, or `blend`).
+   Identify which of the CLI subcommands in `scripts/zhl16c_planner.py` matches the user's intent (`plan`, `max-depth`, `max-time`, `rock-bottom`, `what-if`, `repetitive`, `bailout-sizing`, `best-mix`, `gas-tools`, `blend`, `profiles`, or `cylinders`).
 2. **Normalize Units and Defaults**:
    Apply standard defaults when parameters are omitted by the user:
    - `GF Low / GF High`: `30 / 85`
